@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Ticket, PlusSquare, Workflow } from 'lucide-react';
+import { Home, Ticket, PlusSquare, Workflow, User } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ export function MainSidebar() {
   const menuItems = [
     { href: '/', label: 'Dashboard', icon: Home },
     { href: '/tickets/new', label: 'New Ticket', icon: PlusSquare },
+    { href: '/profile', label: 'Profile', icon: User },
   ];
 
   return (
