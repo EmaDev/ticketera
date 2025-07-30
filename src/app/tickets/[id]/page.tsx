@@ -1,12 +1,12 @@
+'use client';
+
 import { tickets, users } from '@/lib/data';
-import type { Ticket } from '@/lib/types';
+import type { Ticket, User } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -24,9 +24,17 @@ import {
   Flag,
   ChevronsRight,
   Pencil,
-  AtSign
+  AtSign,
+  Check,
+  ChevronsUpDown,
+  File as FileIcon
 } from 'lucide-react';
 import Image from 'next/image';
+import React, { useRef, useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+
 
 const getTicket = (id: string): Ticket | undefined => {
   return tickets.find((ticket) => ticket.id === id);
@@ -34,6 +42,10 @@ const getTicket = (id: string): Ticket | undefined => {
 
 export default function TicketDetailsPage({ params }: { params: { id:string } }) {
   const ticket = getTicket(params.id);
+  const [newComment, setNewComment] = useState('');
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [mentionPopoverOpen, setMentionPopoverOpen] = useState(false);
 
   if (!ticket) {
     notFound();
@@ -50,6 +62,21 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
       default:
         return 'outline';
     }
+  };
+
+  const handleFileAttach = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files.length > 0) {
+      setAttachedFile(event.target.files[0]);
+    }
+  };
+
+  const handleMentionSelect = (user: User) => {
+    setNewComment((prev) => `${prev}@${user.name} `);
+    setMentionPopoverOpen(false);
   };
 
   return (
@@ -86,7 +113,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
               <CardTitle>Discussion</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              {ticket.comments.map((comment, index) => (
+              {ticket.comments.map((comment) => (
                 <div key={comment.id} className="flex gap-4">
                    <Avatar>
                     <AvatarImage src={comment.author.avatarUrl} alt={comment.author.name} data-ai-hint="male avatar" />
@@ -108,17 +135,58 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                     <AvatarFallback>{users[0].name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 space-y-2">
-                    <Textarea placeholder="Add a comment..."/>
+                    <Textarea 
+                      placeholder="Add a comment..."
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                    />
+                    {attachedFile && (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground border rounded-md p-2">
+                        <FileIcon className="w-4 h-4" />
+                        <span>{attachedFile.name}</span>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 ml-auto" onClick={() => setAttachedFile(null)}>
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Button variant="outline" size="icon" className="h-8 w-8">
-                                <AtSign className="h-4 w-4" />
-                                <span className="sr-only">Mention user</span>
-                            </Button>
-                             <Button variant="outline" size="icon" className="h-8 w-8">
+                           <Popover open={mentionPopoverOpen} onOpenChange={setMentionPopoverOpen}>
+                            <PopoverTrigger asChild>
+                               <Button variant="outline" size="icon" className="h-8 w-8">
+                                  <AtSign className="h-4 w-4" />
+                                  <span className="sr-only">Mention user</span>
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[200px] p-0">
+                               <Command>
+                                <CommandInput placeholder="Mention user..." />
+                                <CommandList>
+                                  <CommandEmpty>No user found.</CommandEmpty>
+                                  <CommandGroup>
+                                    {users.map((user) => (
+                                      <CommandItem
+                                        key={user.id}
+                                        onSelect={() => handleMentionSelect(user)}
+                                      >
+                                        <Avatar className="mr-2 h-6 w-6">
+                                          <AvatarImage src={user.avatarUrl} />
+                                          <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        {user.name}
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+
+                             <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleFileAttach}>
                                 <Paperclip className="h-4 w-4" />
                                 <span className="sr-only">Attach file</span>
                             </Button>
+                            <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
                         </div>
                         <Button size="sm">Post Comment</Button>
                     </div>
