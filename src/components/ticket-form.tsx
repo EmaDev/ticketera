@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import Link from 'next/link';
+import React, { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -30,11 +31,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown, Paperclip, File as FileIcon, X, Bold, Italic, List } from 'lucide-react';
 
 import { tickets, users } from '@/lib/data';
 import type { Ticket } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 
 const formSchema = z.object({
@@ -54,6 +56,9 @@ type TicketFormProps = {
 export function TicketForm({ ticket }: TicketFormProps) {
   const { toast } = useToast();
   const router = useRouter();
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -67,6 +72,34 @@ export function TicketForm({ ticket }: TicketFormProps) {
       azureWorkItemType: ticket?.azureWorkItemType ?? 'Tarea',
     },
   });
+
+  const handleFileAttach = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files.length > 0) {
+      const file = event.target.files[0];
+      setAttachedFile(file);
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setPreviewUrl(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setPreviewUrl(null);
+      }
+    }
+  };
+  
+  const removeAttachment = () => {
+    setAttachedFile(null);
+    setPreviewUrl(null);
+    if(fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     toast({
@@ -116,11 +149,44 @@ export function TicketForm({ ticket }: TicketFormProps) {
                     <FormItem>
                       <FormLabel>Descripción</FormLabel>
                       <FormControl>
-                        <Textarea
-                          placeholder="Proporcione una descripción detallada del problema o tarea."
-                          className="min-h-[200px]"
-                          {...field}
-                        />
+                        <div className="rounded-md border border-input">
+                           <div className="p-2 border-b flex items-center gap-2">
+                                <Button type="button" variant="outline" size="icon" className="h-7 w-7"><Bold className="h-4 w-4"/></Button>
+                                <Button type="button" variant="outline" size="icon" className="h-7 w-7"><Italic className="h-4 w-4"/></Button>
+                                <Button type="button" variant="outline" size="icon" className="h-7 w-7"><List className="h-4 w-4"/></Button>
+                                <Separator orientation="vertical" className="h-6 mx-1" />
+                                <Button type="button" variant="outline" size="icon" className="h-7 w-7" onClick={handleFileAttach}>
+                                    <Paperclip className="h-4 w-4" />
+                                    <span className="sr-only">Adjuntar archivo</span>
+                                </Button>
+                                <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
+                           </div>
+                           <Textarea
+                            placeholder="Proporcione una descripción detallada del problema o tarea, puede formatear el texto y adjuntar archivos."
+                            className="min-h-[200px] border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                            {...field}
+                          />
+                           {attachedFile && (
+                            <div className="p-2 border-t">
+                                {previewUrl ? (
+                                    <div className="relative group">
+                                        <Image src={previewUrl} alt="Preview" width={128} height={128} className="rounded-md object-cover h-32 w-32" />
+                                        <button onClick={removeAttachment} className="absolute top-1 right-1 bg-background rounded-full p-1 opacity-50 group-hover:opacity-100 transition-opacity">
+                                            <X className="w-4 h-4"/>
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground border rounded-md p-2">
+                                        <FileIcon className="w-4 h-4" />
+                                        <span>{attachedFile.name}</span>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6 ml-auto" onClick={removeAttachment}>
+                                        <X className="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                           )}
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -269,7 +335,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Prioridad</FormLabel>
-                      <Select onValuechange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Seleccione un nivel de prioridad" />
