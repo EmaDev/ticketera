@@ -38,13 +38,13 @@ import { cn } from '@/lib/utils';
 
 
 const formSchema = z.object({
-  subject: z.string().min(2, 'Subject must be at least 2 characters.').max(100),
-  description: z.string().min(10, 'Description must be at least 10 characters.'),
-  assigneeId: z.string({ required_error: "Please select an assignee."}),
-  priority: z.enum(['Low', 'Medium', 'High', 'Urgent']),
-  status: z.enum(['To Do', 'In Progress', 'Done', 'Blocked']),
-  azureProject: z.string().min(1, 'Azure Project is required.'),
-  azureWorkItemType: z.enum(['Task', 'Product Backlog Item', 'Spike', 'Bug']),
+  subject: z.string().min(2, 'El asunto debe tener al menos 2 caracteres.').max(100),
+  description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
+  assigneeId: z.string({ required_error: "Por favor seleccione un asignado."}),
+  priority: z.enum(['Baja', 'Media', 'Alta', 'Urgente']),
+  status: z.enum(['Por Hacer', 'En Progreso', 'Hecho', 'Bloqueado']),
+  azureProject: z.string().min(1, 'El proyecto de Azure es requerido.'),
+  azureWorkItemType: z.enum(['Tarea', 'Elemento de trabajo del product backlog', 'Spike', 'Bug']),
 });
 
 type TicketFormProps = {
@@ -61,17 +61,17 @@ export function TicketForm({ ticket }: TicketFormProps) {
       subject: ticket?.subject ?? '',
       description: ticket?.description ?? '',
       assigneeId: ticket?.assignee.id ?? '',
-      priority: ticket?.priority ?? 'Medium',
-      status: ticket?.status ?? 'To Do',
+      priority: ticket?.priority ?? 'Media',
+      status: ticket?.status ?? 'Por Hacer',
       azureProject: ticket?.azureProject ?? '',
-      azureWorkItemType: ticket?.azureWorkItemType ?? 'Task',
+      azureWorkItemType: ticket?.azureWorkItemType ?? 'Tarea',
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     toast({
-      title: ticket ? "Ticket Updated!" : "Ticket Created!",
-      description: `Subject: ${values.subject}`,
+      title: ticket ? "¡Ticket Actualizado!" : "¡Ticket Creado!",
+      description: `Asunto: ${values.subject}`,
     });
     // In a real app, you'd navigate to the new/updated ticket page.
     router.push('/');
@@ -79,10 +79,10 @@ export function TicketForm({ ticket }: TicketFormProps) {
 
   function onCreateInAzure(values: z.infer<typeof formSchema>) {
     toast({
-      title: "Creating in Azure...",
-      description: "This would trigger an API call to Azure DevOps.",
+      title: "Creando en Azure...",
+      description: "Esto activaría una llamada a la API de Azure DevOps.",
     });
-    console.log("Creating in Azure:", values);
+    console.log("Creando en Azure:", values);
   }
 
   return (
@@ -92,8 +92,8 @@ export function TicketForm({ ticket }: TicketFormProps) {
           <div className="md:col-span-2 space-y-8">
             <Card>
               <CardHeader>
-                <CardTitle>Ticket Details</CardTitle>
-                <CardDescription>Fill in the essential details of the ticket.</CardDescription>
+                <CardTitle>Detalles del Ticket</CardTitle>
+                <CardDescription>Complete los detalles esenciales del ticket.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -101,9 +101,9 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="subject"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Subject</FormLabel>
+                      <FormLabel>Asunto</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Fix UI bug on login page" {...field} />
+                        <Input placeholder="Ej: Arreglar bug de UI en la página de inicio de sesión" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -114,10 +114,10 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>Descripción</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Provide a detailed description of the issue or task."
+                          placeholder="Proporcione una descripción detallada del problema o tarea."
                           className="min-h-[200px]"
                           {...field}
                         />
@@ -131,7 +131,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
              <Card>
               <CardHeader>
                 <CardTitle>Azure DevOps</CardTitle>
-                 <CardDescription>Configure Azure DevOps integration settings.</CardDescription>
+                 <CardDescription>Configure las opciones de integración de Azure DevOps.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                  <FormField
@@ -139,11 +139,11 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="azureProject"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Azure Project</FormLabel>
+                      <FormLabel>Proyecto de Azure</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Project Phoenix" {...field} />
+                        <Input placeholder="Ej: Proyecto Fénix" {...field} />
                       </FormControl>
-                       <FormDescription>The name of the project in Azure DevOps.</FormDescription>
+                       <FormDescription>El nombre del proyecto en Azure DevOps.</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -153,16 +153,16 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="azureWorkItemType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Work Item Type</FormLabel>
+                      <FormLabel>Tipo de Elemento de Trabajo</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a work item type" />
+                            <SelectValue placeholder="Seleccione un tipo de elemento de trabajo" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="Task">Task</SelectItem>
-                          <SelectItem value="Product Backlog Item">Product Backlog Item</SelectItem>
+                          <SelectItem value="Tarea">Tarea</SelectItem>
+                          <SelectItem value="Elemento de trabajo del product backlog">Elemento de trabajo del product backlog</SelectItem>
                           <SelectItem value="Spike">Spike</SelectItem>
                            <SelectItem value="Bug">Bug</SelectItem>
                         </SelectContent>
@@ -177,7 +177,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
           <div className="space-y-8">
             <Card>
                <CardHeader>
-                <CardTitle>Properties</CardTitle>
+                <CardTitle>Propiedades</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                  <FormField
@@ -185,18 +185,18 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Status</FormLabel>
+                      <FormLabel>Estado</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Seleccione un estado" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="To Do">To Do</SelectItem>
-                          <SelectItem value="In Progress">In Progress</SelectItem>
-                          <SelectItem value="Done">Done</SelectItem>
-                          <SelectItem value="Blocked">Blocked</SelectItem>
+                          <SelectItem value="Por Hacer">Por Hacer</SelectItem>
+                          <SelectItem value="En Progreso">En Progreso</SelectItem>
+                          <SelectItem value="Hecho">Hecho</SelectItem>
+                          <SelectItem value="Bloqueado">Bloqueado</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -208,7 +208,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="assigneeId"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Assignee</FormLabel>
+                      <FormLabel>Asignado</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -224,16 +224,16 @@ export function TicketForm({ ticket }: TicketFormProps) {
                                 ? users.find(
                                     (user) => user.id === field.value
                                   )?.name
-                                : "Select an assignee"}
+                                : "Seleccione un asignado"}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                           <Command>
-                            <CommandInput placeholder="Search assignee..." />
+                            <CommandInput placeholder="Buscar asignado..." />
                             <CommandList>
-                              <CommandEmpty>No user found.</CommandEmpty>
+                              <CommandEmpty>No se encontraron usuarios.</CommandEmpty>
                               <CommandGroup>
                                 {users.map((user) => (
                                   <CommandItem
@@ -268,18 +268,18 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="priority"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Priority</FormLabel>
+                      <FormLabel>Prioridad</FormLabel>
                       <Select onValuechange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select priority level" />
+                            <SelectValue placeholder="Seleccione un nivel de prioridad" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="Low">Low</SelectItem>
-                          <SelectItem value="Medium">Medium</SelectItem>
-                          <SelectItem value="High">High</SelectItem>
-                          <SelectItem value="Urgent">Urgent</SelectItem>
+                          <SelectItem value="Baja">Baja</SelectItem>
+                          <SelectItem value="Media">Media</SelectItem>
+                          <SelectItem value="Alta">Alta</SelectItem>
+                          <SelectItem value="Urgente">Urgente</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -292,16 +292,16 @@ export function TicketForm({ ticket }: TicketFormProps) {
         </div>
         <div className="flex justify-end gap-2">
            <Button variant="outline" asChild>
-              <Link href="/">Cancel</Link>
+              <Link href="/">Cancelar</Link>
            </Button>
            <Button
             type="button"
             onClick={() => onCreateInAzure(form.getValues())}
             className="bg-accent text-accent-foreground hover:bg-accent/90"
           >
-            Create in Azure
+            Crear en Azure
           </Button>
-          <Button type="submit">{ticket ? 'Save Changes' : 'Create Ticket'}</Button>
+          <Button type="submit">{ticket ? 'Guardar Cambios' : 'Crear Ticket'}</Button>
         </div>
       </form>
     </Form>

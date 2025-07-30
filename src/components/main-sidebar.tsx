@@ -11,9 +11,9 @@ export function MainSidebar() {
   const pathname = usePathname();
 
   const menuItems = [
-    { href: '/', label: 'Dashboard', icon: Home },
-    { href: '/tickets/new', label: 'New Ticket', icon: PlusSquare },
-    { href: '/profile', label: 'Profile', icon: User },
+    { href: '/', label: 'Panel', icon: Home },
+    { href: '/tickets/new', label: 'Nuevo Ticket', icon: PlusSquare },
+    { href: '/profile', label: 'Perfil', icon: User },
   ];
 
   return (
@@ -22,7 +22,7 @@ export function MainSidebar() {
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
           <Link href="/" className="flex items-center gap-2 font-semibold">
             <Workflow className="h-6 w-6 text-primary" />
-            <span className="">Azure Ticket Flow</span>
+            <span className="">Flujo de Tickets de Azure</span>
           </Link>
         </div>
         <div className="flex-1">

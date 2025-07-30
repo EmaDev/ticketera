@@ -17,7 +17,7 @@ export default function EditTicketPage({ params }: { params: { id: string } }) {
   return (
     <div>
       <div className="flex items-center mb-4">
-        <h1 className="text-lg font-semibold md:text-2xl">Edit Ticket: {ticket.id}</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Editar Ticket: {ticket.id}</h1>
       </div>
       <TicketForm ticket={ticket} />
     </div>

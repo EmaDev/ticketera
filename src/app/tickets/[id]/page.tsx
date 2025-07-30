@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { 
   Paperclip, 
   MessageSquare,
-  User, 
+  User as UserIcon, 
   Calendar,
   Tag,
   Flag,
@@ -27,7 +27,8 @@ import {
   AtSign,
   Check,
   ChevronsUpDown,
-  File as FileIcon
+  File as FileIcon,
+  X
 } from 'lucide-react';
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
@@ -54,10 +55,13 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'Done':
+      case 'Hecho':
         return 'default';
       case 'In Progress':
+      case 'En Progreso':
         return 'secondary';
       case 'Blocked':
+      case 'Bloqueado':
         return 'destructive';
       default:
         return 'outline';
@@ -88,7 +92,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
             <Link href={`/tickets/${ticket.id}/edit`}>
               <Pencil className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Edit Ticket
+                Editar Ticket
               </span>
             </Link>
           </Button>
@@ -100,7 +104,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
         <div className="lg:col-span-2 space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Description</CardTitle>
+              <CardTitle>Descripción</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground leading-relaxed">{ticket.description}</p>
@@ -110,7 +114,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
           <Card>
             <CardHeader className="flex flex-row items-center gap-2">
               <MessageSquare className="w-5 h-5" />
-              <CardTitle>Discussion</CardTitle>
+              <CardTitle>Discusión</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {ticket.comments.map((comment) => (
@@ -136,7 +140,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                   </Avatar>
                   <div className="flex-1 space-y-2">
                     <Textarea 
-                      placeholder="Add a comment..."
+                      placeholder="Añadir un comentario..."
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
                     />
@@ -155,14 +159,14 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                             <PopoverTrigger asChild>
                                <Button variant="outline" size="icon" className="h-8 w-8">
                                   <AtSign className="h-4 w-4" />
-                                  <span className="sr-only">Mention user</span>
+                                  <span className="sr-only">Mencionar usuario</span>
                               </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-[200px] p-0">
                                <Command>
-                                <CommandInput placeholder="Mention user..." />
+                                <CommandInput placeholder="Mencionar usuario..." />
                                 <CommandList>
-                                  <CommandEmpty>No user found.</CommandEmpty>
+                                  <CommandEmpty>No se encontraron usuarios.</CommandEmpty>
                                   <CommandGroup>
                                     {users.map((user) => (
                                       <CommandItem
@@ -184,11 +188,11 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
 
                              <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleFileAttach}>
                                 <Paperclip className="h-4 w-4" />
-                                <span className="sr-only">Attach file</span>
+                                <span className="sr-only">Adjuntar archivo</span>
                             </Button>
                             <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
                         </div>
-                        <Button size="sm">Post Comment</Button>
+                        <Button size="sm">Publicar Comentario</Button>
                     </div>
                   </div>
                </div>
@@ -199,33 +203,33 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
         <div className="lg:col-span-1 space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Properties</CardTitle>
+              <CardTitle>Propiedades</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
                 <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-2"><Tag className="w-4 h-4"/> Status</span>
+                    <span className="text-muted-foreground flex items-center gap-2"><Tag className="w-4 h-4"/> Estado</span>
                     <Badge variant={getStatusVariant(ticket.status)}>{ticket.status}</Badge>
                 </div>
                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-2"><Flag className="w-4 h-4"/> Priority</span>
+                    <span className="text-muted-foreground flex items-center gap-2"><Flag className="w-4 h-4"/> Prioridad</span>
                     <span>{ticket.priority}</span>
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-2"><User className="w-4 h-4"/> Creator</span>
+                    <span className="text-muted-foreground flex items-center gap-2"><UserIcon className="w-4 h-4"/> Creador</span>
                     <span>{ticket.creator.name}</span>
                 </div>
                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-2"><User className="w-4 h-4"/> Assignee</span>
+                    <span className="text-muted-foreground flex items-center gap-2"><UserIcon className="w-4 h-4"/> Asignado</span>
                     <span>{ticket.assignee.name}</span>
                 </div>
                  <Separator />
                 <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-2"><Calendar className="w-4 h-4"/> Created</span>
+                    <span className="text-muted-foreground flex items-center gap-2"><Calendar className="w-4 h-4"/> Creado</span>
                     <span>{new Date(ticket.createdAt).toLocaleDateString()}</span>
                 </div>
                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground flex items-center gap-2"><Calendar className="w-4 h-4"/> Updated</span>
+                    <span className="text-muted-foreground flex items-center gap-2"><Calendar className="w-4 h-4"/> Actualizado</span>
                     <span>{new Date(ticket.updatedAt).toLocaleDateString()}</span>
                 </div>
             </CardContent>
@@ -240,11 +244,11 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Project</span>
+                    <span className="text-muted-foreground">Proyecto</span>
                     <span>{ticket.azureProject}</span>
                 </div>
                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Work Item</span>
+                    <span className="text-muted-foreground">Elemento de Trabajo</span>
                     <span>{ticket.azureWorkItemType}</span>
                 </div>
             </CardContent>
@@ -253,7 +257,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
           <Card>
             <CardHeader className="flex flex-row items-center gap-2">
                 <Paperclip className="w-5 h-5"/>
-                <CardTitle>Attachments</CardTitle>
+                <CardTitle>Adjuntos</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {ticket.attachments.map(att => (

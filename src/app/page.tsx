@@ -30,10 +30,13 @@ export default function Dashboard() {
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'Done':
+      case 'Hecho':
         return 'default';
       case 'In Progress':
+      case 'En Progreso':
         return 'secondary';
       case 'Blocked':
+      case 'Bloqueado':
         return 'destructive';
       default:
         return 'outline';
@@ -48,7 +51,7 @@ export default function Dashboard() {
             <Link href="/tickets/new">
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                New Ticket
+                Nuevo Ticket
               </span>
             </Link>
           </Button>
@@ -56,9 +59,9 @@ export default function Dashboard() {
       </div>
       <Card className="mt-4">
         <CardHeader>
-          <CardTitle>Ticket Overview</CardTitle>
+          <CardTitle>Resumen de Tickets</CardTitle>
           <CardDescription>
-            A list of all the tickets in your workspace.
+            Una lista de todos los tickets en tu espacio de trabajo.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -66,13 +69,13 @@ export default function Dashboard() {
             <TableHeader>
               <TableRow>
                 <TableHead>ID</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Priority</TableHead>
-                <TableHead>Subject</TableHead>
-                <TableHead className="hidden md:table-cell">Creator</TableHead>
-                <TableHead className="hidden md:table-cell">Assignee</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="hidden md:table-cell">Prioridad</TableHead>
+                <TableHead>Asunto</TableHead>
+                <TableHead className="hidden md:table-cell">Creador</TableHead>
+                <TableHead className="hidden md:table-cell">Asignado</TableHead>
                 <TableHead>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">Acciones</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -108,13 +111,13 @@ export default function Dashboard() {
                           variant="ghost"
                         >
                           <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
+                          <span className="sr-only">Alternar menú</span>
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}/edit`}>Edit</Link></DropdownMenuItem>
-                        <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}`}>View Details</Link></DropdownMenuItem>
+                        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                        <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}/edit`}>Editar</Link></DropdownMenuItem>
+                        <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}`}>Ver Detalles</Link></DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

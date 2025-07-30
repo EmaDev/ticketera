@@ -22,14 +22,14 @@ export type Ticket = {
   id: string;
   subject: string;
   description: string;
-  status: 'To Do' | 'In Progress' | 'Done' | 'Blocked';
-  priority: 'Low' | 'Medium' | 'High' | 'Urgent';
+  status: 'Por Hacer' | 'En Progreso' | 'Hecho' | 'Bloqueado';
+  priority: 'Baja' | 'Media' | 'Alta' | 'Urgente';
   creator: User;
   assignee: User;
   createdAt: string;
   updatedAt: string;
   azureProject: string;
-  azureWorkItemType: 'Task' | 'Product Backlog Item' | 'Spike' | 'Bug';
+  azureWorkItemType: 'Tarea' | 'Elemento de trabajo del product backlog' | 'Spike' | 'Bug';
   comments: Comment[];
   attachments: Attachment[];
 };

@@ -31,17 +31,20 @@ export default function ProfilePage() {
   
   // Mock notifications for demonstration
   const notifications = [
-    { id: 1, ticketId: 'TKT-001', ticketSubject: 'UI Bug on Login Screen', text: `${users[1].name} mentioned you in a comment.`, createdAt: '2023-10-26T10:05:00Z' },
-    { id: 2, ticketId: 'TKT-004', ticketSubject: 'API documentation for v2 endpoints', text: 'You have been assigned a new ticket.', createdAt: '2023-10-22T11:00:00Z' },
+    { id: 1, ticketId: 'TKT-001', ticketSubject: 'UI Bug on Login Screen', text: `${users[1].name} te mencionó en un comentario.`, createdAt: '2023-10-26T10:05:00Z' },
+    { id: 2, ticketId: 'TKT-004', ticketSubject: 'API documentation for v2 endpoints', text: 'Se te ha asignado un nuevo ticket.', createdAt: '2023-10-22T11:00:00Z' },
   ];
 
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'Done':
+      case 'Hecho':
         return 'default';
       case 'In Progress':
+      case 'En Progreso':
         return 'secondary';
       case 'Blocked':
+      case 'Bloqueado':
         return 'destructive';
       default:
         return 'outline';
@@ -59,7 +62,7 @@ export default function ProfilePage() {
           <div>
             <CardTitle className="text-3xl">{currentUser.name}</CardTitle>
             <CardDescription>
-              Software Engineer at Azure Ticket Flow
+              Ingeniero de Software en Azure Ticket Flow
             </CardDescription>
           </div>
         </CardHeader>
@@ -67,15 +70,15 @@ export default function ProfilePage() {
 
       <Tabs defaultValue="tickets" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="tickets">Assigned Tickets</TabsTrigger>
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="tickets">Tickets Asignados</TabsTrigger>
+          <TabsTrigger value="notifications">Notificaciones</TabsTrigger>
         </TabsList>
         <TabsContent value="tickets">
           <Card>
             <CardHeader>
-              <CardTitle>My Assigned Tickets</CardTitle>
+              <CardTitle>Mis Tickets Asignados</CardTitle>
               <CardDescription>
-                A list of tickets assigned to you.
+                Una lista de los tickets asignados a ti.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -83,9 +86,9 @@ export default function ProfilePage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>ID</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Subject</TableHead>
+                    <TableHead>Estado</TableHead>
+                    <TableHead>Prioridad</TableHead>
+                    <TableHead>Asunto</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -118,9 +121,9 @@ export default function ProfilePage() {
         <TabsContent value="notifications">
           <Card>
             <CardHeader>
-              <CardTitle>My Notifications</CardTitle>
+              <CardTitle>Mis Notificaciones</CardTitle>
               <CardDescription>
-                Updates from tickets and comments.
+                Actualizaciones de tickets y comentarios.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -137,7 +140,7 @@ export default function ProfilePage() {
                                 <p className="text-xs text-muted-foreground mt-1">{new Date(notification.createdAt).toLocaleString()}</p>
                             </div>
                             <Button variant="outline" size="sm" asChild>
-                                <Link href={`/tickets/${notification.ticketId}`}>View</Link>
+                                <Link href={`/tickets/${notification.ticketId}`}>Ver</Link>
                             </Button>
                         </div>
                         {index < notifications.length - 1 && <Separator />}
