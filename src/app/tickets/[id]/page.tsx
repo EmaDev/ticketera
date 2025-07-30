@@ -23,7 +23,8 @@ import {
   Tag,
   Flag,
   ChevronsRight,
-  Pencil
+  Pencil,
+  AtSign
 } from 'lucide-react';
 import Image from 'next/image';
 
@@ -31,7 +32,7 @@ const getTicket = (id: string): Ticket | undefined => {
   return tickets.find((ticket) => ticket.id === id);
 };
 
-export default function TicketDetailsPage({ params }: { params: { id: string } }) {
+export default function TicketDetailsPage({ params }: { params: { id:string } }) {
   const ticket = getTicket(params.id);
 
   if (!ticket) {
@@ -108,7 +109,19 @@ export default function TicketDetailsPage({ params }: { params: { id: string } }
                   </Avatar>
                   <div className="flex-1 space-y-2">
                     <Textarea placeholder="Add a comment..."/>
-                    <Button size="sm">Post Comment</Button>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <Button variant="outline" size="icon" className="h-8 w-8">
+                                <AtSign className="h-4 w-4" />
+                                <span className="sr-only">Mention user</span>
+                            </Button>
+                             <Button variant="outline" size="icon" className="h-8 w-8">
+                                <Paperclip className="h-4 w-4" />
+                                <span className="sr-only">Attach file</span>
+                            </Button>
+                        </div>
+                        <Button size="sm">Post Comment</Button>
+                    </div>
                   </div>
                </div>
             </CardContent>
