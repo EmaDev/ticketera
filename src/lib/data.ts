@@ -20,6 +20,7 @@ export const tickets: Ticket[] = [
     updatedAt: '2023-10-26T11:30:00Z',
     azureProject: 'Proyecto Fénix',
     azureWorkItemType: 'Bug',
+    azureTags: ['UI', 'Móvil', 'Bug'],
     comments: [
       { id: 'comment-1', author: users[1], content: "Me pondré a ello de inmediato.", createdAt: '2023-10-26T10:05:00Z' },
       { id: 'comment-2', author: users[0], content: "Gracias, avísame si necesitas más detalles.", createdAt: '2023-10-26T10:07:00Z' },
@@ -41,6 +42,7 @@ export const tickets: Ticket[] = [
     updatedAt: '2023-10-26T09:45:00Z',
     azureProject: 'Proyecto Titán',
     azureWorkItemType: 'Elemento de trabajo del product backlog',
+    azureTags: ['Dashboard', 'Feature'],
     comments: [
        { id: 'comment-3', author: users[3], content: "Empecé a trabajar en la lógica de obtención de datos.", createdAt: '2023-10-26T09:45:00Z' },
     ],
@@ -60,6 +62,7 @@ export const tickets: Ticket[] = [
     updatedAt: '2023-10-24T18:00:00Z',
     azureProject: 'Proyecto Titán',
     azureWorkItemType: 'Tarea',
+    azureTags: ['Backend', 'Base de datos'],
     comments: [],
     attachments: [],
   },

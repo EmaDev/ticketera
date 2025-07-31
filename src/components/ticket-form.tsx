@@ -31,7 +31,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Check, ChevronsUpDown, Paperclip, File as FileIcon, X, Bold, Italic, List } from 'lucide-react';
+import { Check, ChevronsUpDown, Paperclip, File as FileIcon, X, Bold, Italic, List, Plus, Tag } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 import { tickets, users } from '@/lib/data';
 import type { Ticket } from '@/lib/types';
@@ -47,11 +48,14 @@ const formSchema = z.object({
   status: z.enum(['Por Hacer', 'En Progreso', 'Hecho', 'Bloqueado']),
   azureProject: z.string().min(1, 'El proyecto de Azure es requerido.'),
   azureWorkItemType: z.enum(['Tarea', 'Elemento de trabajo del product backlog', 'Spike', 'Bug']),
+  azureTags: z.array(z.string()).optional(),
 });
 
 type TicketFormProps = {
   ticket?: Ticket;
 };
+
+const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
 
 export function TicketForm({ ticket }: TicketFormProps) {
   const { toast } = useToast();
@@ -59,6 +63,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [tagInput, setTagInput] = useState('');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -70,6 +75,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
       status: ticket?.status ?? 'Por Hacer',
       azureProject: ticket?.azureProject ?? '',
       azureWorkItemType: ticket?.azureWorkItemType ?? 'Tarea',
+      azureTags: [],
     },
   });
 
@@ -100,6 +106,20 @@ export function TicketForm({ ticket }: TicketFormProps) {
         fileInputRef.current.value = '';
     }
   }
+
+  const handleAddTag = () => {
+    if (tagInput.trim() !== '') {
+      const currentTags = form.getValues('azureTags') || [];
+      form.setValue('azureTags', [...currentTags, tagInput.trim()]);
+      setTagInput('');
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    const currentTags = form.getValues('azureTags') || [];
+    form.setValue('azureTags', currentTags.filter(tag => tag !== tagToRemove));
+  };
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     toast({
@@ -206,10 +226,18 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Proyecto de Azure</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Ej: Proyecto Fénix" {...field} />
-                      </FormControl>
-                       <FormDescription>El nombre del proyecto en Azure DevOps.</FormDescription>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccione un proyecto" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {azureProjects.map(project => (
+                            <SelectItem key={project} value={project}>{project}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -237,44 +265,12 @@ export function TicketForm({ ticket }: TicketFormProps) {
                     </FormItem>
                   )}
                 />
-              </CardContent>
-            </Card>
-          </div>
-          <div className="space-y-8">
-            <Card>
-               <CardHeader>
-                <CardTitle>Propiedades</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
                  <FormField
-                  control={form.control}
-                  name="status"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Estado</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un estado" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Por Hacer">Por Hacer</SelectItem>
-                          <SelectItem value="En Progreso">En Progreso</SelectItem>
-                          <SelectItem value="Hecho">Hecho</SelectItem>
-                          <SelectItem value="Bloqueado">Bloqueado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
                   control={form.control}
                   name="assigneeId"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Asignado</FormLabel>
+                      <FormLabel>Asignado de Azure</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -325,6 +321,81 @@ export function TicketForm({ ticket }: TicketFormProps) {
                           </Command>
                         </PopoverContent>
                       </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="azureTags"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Etiquetas de Azure</FormLabel>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Ej: UI, Frontend"
+                          value={tagInput}
+                          onChange={(e) => setTagInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddTag();
+                            }
+                          }}
+                        />
+                        <Button type="button" variant="outline" onClick={handleAddTag}>
+                          <Plus className="h-4 w-4 mr-2" /> Añadir
+                        </Button>
+                      </div>
+                      <FormDescription>
+                        Añada etiquetas relevantes para este elemento de trabajo en Azure.
+                      </FormDescription>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {field.value?.map((tag) => (
+                          <Badge key={tag} variant="secondary" className="flex items-center gap-1">
+                            {tag}
+                            <button
+                              type="button"
+                              className="rounded-full hover:bg-muted-foreground/20"
+                              onClick={() => handleRemoveTag(tag)}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="space-y-8">
+            <Card>
+               <CardHeader>
+                <CardTitle>Propiedades</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estado</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccione un estado" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Por Hacer">Por Hacer</SelectItem>
+                          <SelectItem value="En Progreso">En Progreso</SelectItem>
+                          <SelectItem value="Hecho">Hecho</SelectItem>
+                          <SelectItem value="Bloqueado">Bloqueado</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

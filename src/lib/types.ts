@@ -30,6 +30,7 @@ export type Ticket = {
   updatedAt: string;
   azureProject: string;
   azureWorkItemType: 'Tarea' | 'Elemento de trabajo del product backlog' | 'Spike' | 'Bug';
+  azureTags?: string[];
   comments: Comment[];
   attachments: Attachment[];
 };

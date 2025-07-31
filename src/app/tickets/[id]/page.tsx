@@ -251,6 +251,14 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                     <span className="text-muted-foreground">Elemento de Trabajo</span>
                     <span>{ticket.azureWorkItemType}</span>
                 </div>
+                 {ticket.azureTags && ticket.azureTags.length > 0 && (
+                    <div>
+                        <span className="text-muted-foreground">Etiquetas</span>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                            {ticket.azureTags.map(tag => <Badge key={tag} variant="outline">{tag}</Badge>)}
+                        </div>
+                    </div>
+                )}
             </CardContent>
           </Card>
 
