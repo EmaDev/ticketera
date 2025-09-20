@@ -26,7 +26,8 @@ import {
   Pencil,
   AtSign,
   File as FileIcon,
-  X
+  X,
+  ExternalLink
 } from 'lucide-react';
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
@@ -52,7 +53,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
     notFound();
   }
 
-  const canCreateInAzure = currentUser?.permissions.includes('crear-azure');
+  const canAccessAzure = currentUser?.permissions.includes('crear-azure');
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -90,7 +91,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
        <div className="flex items-center gap-4">
         <h1 className="text-lg font-semibold md:text-2xl truncate">{ticket.subject}</h1>
         <div className="ml-auto flex items-center gap-2">
-          {canCreateInAzure && ticket && <AzureCreationDialog ticket={ticket} />}
+          {canAccessAzure && ticket && <AzureCreationDialog ticket={ticket} />}
           <Button asChild size="sm" className="h-8 gap-1">
             <Link href={`/tickets/${ticket.id}/edit`}>
               <Pencil className="h-3.5 w-3.5" />
@@ -238,32 +239,37 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Image src="https://placehold.co/24x24.png" alt="Azure DevOps logo" width={24} height={24} data-ai-hint="azure logo"/>
-                    Azure DevOps
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 text-sm">
-                 <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Proyecto</span>
-                    <span>{ticket.azureProject}</span>
-                </div>
-                 <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Elemento de Trabajo</span>
-                    <span>{ticket.azureWorkItemType}</span>
-                </div>
-                 {ticket.azureTags && ticket.azureTags.length > 0 && (
-                    <div>
-                        <span className="text-muted-foreground">Etiquetas</span>
-                        <div className="flex flex-wrap gap-1 mt-1">
-                            {ticket.azureTags.map(tag => <Badge key={tag} variant="outline">{tag}</Badge>)}
-                        </div>
-                    </div>
-                )}
-            </CardContent>
-          </Card>
+          {canAccessAzure && (
+            <Card>
+              <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                      <Image src="https://placehold.co/24x24.png" alt="Azure DevOps logo" width={24} height={24} data-ai-hint="azure logo"/>
+                      Azure DevOps
+                  </CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4 text-sm">
+                  <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Proyecto</span>
+                      <span>{ticket.azureProject}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Elemento de Trabajo</span>
+                       <a href="#" className="flex items-center gap-1 text-primary hover:underline">
+                        <span>{ticket.azureWorkItemType}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                  </div>
+                  {ticket.azureTags && ticket.azureTags.length > 0 && (
+                      <div>
+                          <span className="text-muted-foreground">Etiquetas</span>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                              {ticket.azureTags.map(tag => <Badge key={tag} variant="outline">{tag}</Badge>)}
+                          </div>
+                      </div>
+                  )}
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader className="flex flex-row items-center gap-2">
