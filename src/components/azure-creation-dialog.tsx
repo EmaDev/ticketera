@@ -92,7 +92,7 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
     resolver: zodResolver(azureFormSchema),
     defaultValues: {
       title: ticket.subject,
-      description: `Ticket Original: ${getTicketUrl()}`,
+      description: `${ticket.description}\n\nTicket Original: ${getTicketUrl()}`,
       acceptanceCriteria: '',
       azureProject: ticket.azureProject || '',
       azureWorkItemType: ticket.azureWorkItemType || 'Tarea',
