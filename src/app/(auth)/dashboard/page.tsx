@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
-import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ListFilter, Search } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -23,10 +26,21 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { tickets } from '@/lib/data';
+import type { Ticket } from '@/lib/types';
+import { DateRange } from 'react-day-picker';
+import { DatePickerWithRange } from '@/components/date-picker-with-range';
+
 
 export default function Dashboard() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilters, setStatusFilters] = useState<string[]>([]);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'Done':
@@ -42,6 +56,41 @@ export default function Dashboard() {
         return 'outline';
     }
   };
+
+  const allStatuses = useMemo(() => Array.from(new Set(tickets.map(t => t.status))), []);
+
+  const handleStatusChange = (status: string) => {
+    setStatusFilters(prev => 
+      prev.includes(status) 
+        ? prev.filter(s => s !== status) 
+        : [...prev, status]
+    );
+  };
+  
+  const filteredTickets = useMemo(() => {
+    return tickets.filter(ticket => {
+      const searchLower = searchTerm.toLowerCase();
+      const ticketDate = new Date(ticket.createdAt);
+
+      const matchesSearch = 
+        ticket.subject.toLowerCase().includes(searchLower) ||
+        ticket.id.toLowerCase().includes(searchLower) ||
+        ticket.creator.name.toLowerCase().includes(searchLower) ||
+        ticket.assignee.name.toLowerCase().includes(searchLower);
+      
+      const matchesStatus = statusFilters.length === 0 || statusFilters.includes(ticket.status);
+
+      const matchesDate = 
+        !dateRange ||
+        (dateRange.from && dateRange.to && ticketDate >= dateRange.from && ticketDate <= dateRange.to) ||
+        (dateRange.from && !dateRange.to && ticketDate >= dateRange.from) ||
+        (!dateRange.from && dateRange.to && ticketDate <= dateRange.to);
+
+      return matchesSearch && matchesStatus && matchesDate;
+    });
+  }, [searchTerm, statusFilters, dateRange]);
+
+
   return (
     <div className="flex flex-col">
       <div className="flex items-center">
@@ -63,6 +112,42 @@ export default function Dashboard() {
           <CardDescription>
             Una lista de todos los tickets en tu espacio de trabajo.
           </CardDescription>
+          <div className="mt-4 flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Buscar por asunto, ID o usuario..."
+                className="w-full rounded-lg bg-background pl-8"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+             <DatePickerWithRange onDateChange={setDateRange} />
+             <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-9 gap-1">
+                  <ListFilter className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Filtrar por Estado
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Filtrar por estado</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {allStatuses.map(status => (
+                  <DropdownMenuCheckboxItem
+                    key={status}
+                    checked={statusFilters.includes(status)}
+                    onCheckedChange={() => handleStatusChange(status)}
+                  >
+                    {status}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -80,7 +165,7 @@ export default function Dashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {tickets.map((ticket) => (
+              {filteredTickets.map((ticket) => (
                 <TableRow key={ticket.id}>
                   <TableCell className="font-medium">
                     <Link href={`/tickets/${ticket.id}`} className="hover:underline text-primary">
