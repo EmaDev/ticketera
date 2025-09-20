@@ -54,7 +54,7 @@ const buildPermissionsObject = (user: User | null): Permissions => {
     'importar-azure': false,
     'crear-azure': false,
   };
-  if (user) {
+  if (user && user.permissions) {
     user.permissions.forEach((p) => {
       if (p in perms) {
         perms[p as keyof Permissions] = true;
