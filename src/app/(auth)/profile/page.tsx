@@ -23,12 +23,49 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { tickets } from '@/lib/data';
-import * as React from 'react';
+import React, { useState, useEffect } from 'react';
+
+type Permissions = {
+  'crear-ticket': boolean;
+  'editar-ticket': boolean;
+  'cambiar-estado': boolean;
+  'importar-azure': boolean;
+  'crear-azure': boolean;
+};
+
+// Mocked permissions for the logged-in user
+const initialPermissions: Record<string, Permissions> = {
+  dios: {
+    'crear-ticket': true,
+    'editar-ticket': true,
+    'cambiar-estado': true,
+    'importar-azure': true,
+    'crear-azure': true,
+  },
+  normal: {
+    'crear-ticket': true,
+    'editar-ticket': false,
+    'cambiar-estado': false,
+    'importar-azure': false,
+    'crear-azure': false,
+  },
+};
 
 export default function ProfilePage() {
   const { user: currentUser } = useAuthStore();
+  const [userPermissions, setUserPermissions] = useState<Permissions | null>(null);
 
-  if (!currentUser) {
+  const isAdmin = currentUser?.name === 'Dios';
+
+  useEffect(() => {
+    if (currentUser) {
+      const userType = currentUser.name === 'Dios' ? 'dios' : 'normal';
+      setUserPermissions(initialPermissions[userType]);
+    }
+  }, [currentUser]);
+
+
+  if (!currentUser || !userPermissions) {
     // Ideally, a middleware/auth guard would handle this.
     // Showing a loading or redirecting might be an option.
     return <div>Cargando perfil...</div>;
@@ -38,26 +75,14 @@ export default function ProfilePage() {
     (ticket) => ticket.assignee.id === currentUser.id
   );
 
-  // Mocked permissions for the logged-in user
-  const permissions = {
-    'dios': {
-      'crear-ticket': true,
-      'editar-ticket': true,
-      'cambiar-estado': true,
-      'importar-azure': true,
-      'crear-azure': true,
-    },
-    'normal': {
-      'crear-ticket': true,
-      'editar-ticket': false,
-      'cambiar-estado': false,
-      'importar-azure': false,
-      'crear-azure': false,
+  const handlePermissionChange = (permission: keyof Permissions) => {
+    if (isAdmin && userPermissions) {
+      setUserPermissions({
+        ...userPermissions,
+        [permission]: !userPermissions[permission],
+      });
     }
-  }
-  
-  const userType = currentUser.name === 'Dios' ? 'dios' : 'normal';
-  const userPermissions = permissions[userType];
+  };
 
 
   const getStatusVariant = (status: string) => {
@@ -99,26 +124,25 @@ export default function ProfilePage() {
             <CardDescription>Las acciones que puedes realizar en el sistema.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <Checkbox id="perm-crear" checked={userPermissions['crear-ticket']} disabled />
-              <Label htmlFor="perm-crear" className="text-sm font-normal">Crear ticket</Label>
-            </div>
-             <div className="flex items-center space-x-2">
-              <Checkbox id="perm-editar" checked={userPermissions['editar-ticket']} disabled />
-              <Label htmlFor="perm-editar" className="text-sm font-normal">Editar ticket</Label>
-            </div>
-             <div className="flex items-center space-x-2">
-              <Checkbox id="perm-estado" checked={userPermissions['cambiar-estado']} disabled />
-              <Label htmlFor="perm-estado" className="text-sm font-normal">Cambiar estado del ticket</Label>
-            </div>
-             <div className="flex items-center space-x-2">
-              <Checkbox id="perm-importar" checked={userPermissions['importar-azure']} disabled />
-              <Label htmlFor="perm-importar" className="text-sm font-normal">Importar información de Azure</Label>
-            </div>
-             <div className="flex items-center space-x-2">
-              <Checkbox id="perm-crear-azure" checked={userPermissions['crear-azure']} disabled />
-              <Label htmlFor="perm-crear-azure" className="text-sm font-normal">Crear item en Azure</Label>
-            </div>
+            {Object.keys(userPermissions).map((key) => {
+              const permKey = key as keyof Permissions;
+              return (
+                <div key={permKey} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`perm-${permKey}`}
+                    checked={userPermissions[permKey]}
+                    disabled={!isAdmin}
+                    onCheckedChange={() => handlePermissionChange(permKey)}
+                  />
+                  <Label
+                    htmlFor={`perm-${permKey}`}
+                    className="text-sm font-normal capitalize"
+                  >
+                    {permKey.replace(/-/g, ' ')}
+                  </Label>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       </div>
