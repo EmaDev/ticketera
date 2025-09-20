@@ -32,6 +32,8 @@ import Image from 'next/image';
 import React, { useRef, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { useAuthStore } from '@/lib/store/auth';
+import { AzureCreationDialog } from '@/components/azure-creation-dialog';
 
 
 const getTicket = (id: string): Ticket | undefined => {
@@ -40,6 +42,7 @@ const getTicket = (id: string): Ticket | undefined => {
 
 export default function TicketDetailsPage({ params }: { params: { id:string } }) {
   const ticket = getTicket(params.id);
+  const { user: currentUser } = useAuthStore();
   const [newComment, setNewComment] = useState('');
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -48,6 +51,8 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
   if (!ticket) {
     notFound();
   }
+
+  const canCreateInAzure = currentUser?.permissions.includes('crear-azure');
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -85,6 +90,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
        <div className="flex items-center gap-4">
         <h1 className="text-lg font-semibold md:text-2xl truncate">{ticket.subject}</h1>
         <div className="ml-auto flex items-center gap-2">
+          {canCreateInAzure && ticket && <AzureCreationDialog ticket={ticket} />}
           <Button asChild size="sm" className="h-8 gap-1">
             <Link href={`/tickets/${ticket.id}/edit`}>
               <Pencil className="h-3.5 w-3.5" />
