@@ -458,7 +458,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                   name="assigneeId"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Asignado a</FormLabel>
+                      <FormLabel>Asignado (Sistema)</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -534,5 +534,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
     </Form>
   );
 }
+
+    
 
     
