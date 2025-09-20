@@ -4,6 +4,11 @@ export type User = {
   avatarUrl: string;
   email: string;
   role: string;
+  permissions: string[];
+  azure?: {
+    id: string;
+    teams: string[];
+  };
 };
 
 export type Attachment = {

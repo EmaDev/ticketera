@@ -17,6 +17,7 @@ const diosUser: User = {
     avatarUrl: 'https://placehold.co/40x40.png',
     email: 'admin@segurarse.com',
     role: 'Admin',
+    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure'],
 };
 
 export const useAuthStore = create<AuthState>()(

@@ -26,6 +26,7 @@ import { Badge } from '@/components/ui/badge';
 import { tickets } from '@/lib/data';
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { User } from '@/lib/types';
 
 type Permissions = {
   'crear-ticket': boolean;
@@ -35,58 +36,44 @@ type Permissions = {
   'crear-azure': boolean;
 };
 
-// Mocked permissions for the logged-in user
-const initialPermissions: Record<string, Permissions> = {
-  Admin: {
-    'crear-ticket': true,
-    'editar-ticket': true,
-    'cambiar-estado': true,
-    'importar-azure': true,
-    'crear-azure': true,
-  },
-  Developer: {
-    'crear-ticket': true,
-    'editar-ticket': true,
-    'cambiar-estado': true,
-    'importar-azure': false,
-    'crear-azure': false,
-  },
-  QA: {
-    'crear-ticket': true,
-    'editar-ticket': false,
-    'cambiar-estado': true,
-    'importar-azure': true,
-    'crear-azure': true,
-  },
-  'Project Manager': {
-    'crear-ticket': true,
-    'editar-ticket': true,
-    'cambiar-estado': true,
-    'importar-azure': true,
-    'crear-azure': true,
-  },
-  normal: {
-    'crear-ticket': true,
+const allPermissions: (keyof Permissions)[] = [
+  'crear-ticket',
+  'editar-ticket',
+  'cambiar-estado',
+  'importar-azure',
+  'crear-azure',
+];
+
+
+// This function converts the user's permission array to the Permissions object
+const buildPermissionsObject = (user: User | null): Permissions => {
+  const perms: Permissions = {
+    'crear-ticket': false,
     'editar-ticket': false,
     'cambiar-estado': false,
     'importar-azure': false,
     'crear-azure': false,
-  },
+  };
+  if (user) {
+    user.permissions.forEach((p) => {
+      if (p in perms) {
+        perms[p as keyof Permissions] = true;
+      }
+    });
+  }
+  return perms;
 };
 
 export default function ProfilePage() {
   const { user: currentUser } = useAuthStore();
   const { toast } = useToast();
-  const [userPermissions, setUserPermissions] = useState<Permissions | null>(null);
+  const [userPermissions, setUserPermissions] = useState<Permissions>(buildPermissionsObject(currentUser));
   const [hasChanges, setHasChanges] = useState(false);
 
   const isAdmin = currentUser?.role === 'Admin';
 
   useEffect(() => {
-    if (currentUser) {
-      const userRole = currentUser.role || 'normal';
-      setUserPermissions(initialPermissions[userRole]);
-    }
+    setUserPermissions(buildPermissionsObject(currentUser));
   }, [currentUser]);
 
 
@@ -110,6 +97,7 @@ export default function ProfilePage() {
 
   const handleSaveChanges = () => {
     // Here you would typically make an API call to save the permissions
+    // And update the user in the auth store
     console.log('Guardando permisos:', userPermissions);
     toast({
       title: 'Permisos guardados',
@@ -159,7 +147,7 @@ export default function ProfilePage() {
             <CardDescription>Las acciones que puedes realizar en el sistema.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {Object.keys(userPermissions).map((key) => {
+            {allPermissions.map((key) => {
               const permKey = key as keyof Permissions;
               return (
                 <div key={permKey} className="flex items-center space-x-2">

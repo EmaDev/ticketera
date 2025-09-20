@@ -1,10 +1,38 @@
 import type { User, Ticket } from './types';
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Alice Johnson', avatarUrl: 'https://placehold.co/40x40.png', email: 'alice.johnson@segurarse.com', role: 'Developer' },
-  { id: 'user-2', name: 'Bob Williams', avatarUrl: 'https://placehold.co/40x40.png', email: 'bob.williams@segurarse.com', role: 'Developer' },
-  { id: 'user-3', name: 'Charlie Brown', avatarUrl: 'https://placehold.co/40x40.png', email: 'charlie.brown@segurarse.com', role: 'QA' },
-  { id: 'user-4', name: 'Diana Prince', avatarUrl: 'https://placehold.co/40x40.png', email: 'diana.prince@segurarse.com', role: 'Project Manager' },
+  { 
+    id: 'user-1', 
+    name: 'Alice Johnson', 
+    avatarUrl: 'https://placehold.co/40x40.png', 
+    email: 'alice.johnson@segurarse.com', 
+    role: 'Developer',
+    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado']
+  },
+  { 
+    id: 'user-2', 
+    name: 'Bob Williams', 
+    avatarUrl: 'https://placehold.co/40x40.png', 
+    email: 'bob.williams@segurarse.com', 
+    role: 'Developer',
+    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado']
+  },
+  { 
+    id: 'user-3', 
+    name: 'Charlie Brown', 
+    avatarUrl: 'https://placehold.co/40x40.png', 
+    email: 'charlie.brown@segurarse.com', 
+    role: 'QA',
+    permissions: ['crear-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure']
+  },
+  { 
+    id: 'user-4', 
+    name: 'Diana Prince', 
+    avatarUrl: 'https://placehold.co/40x40.png', 
+    email: 'diana.prince@segurarse.com', 
+    role: 'Project Manager',
+    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure']
+  },
 ];
 
 export const tickets: Ticket[] = [
