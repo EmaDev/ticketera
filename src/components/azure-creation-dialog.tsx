@@ -24,68 +24,43 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { Check, ChevronsUpDown, Plus, Tag, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { users } from '@/lib/data';
 import type { Ticket } from '@/lib/types';
+import { Textarea } from './ui/textarea';
 
 
 const azureFormSchema = z.object({
-  azureProject: z.string().min(1, 'Se requiere un proyecto de Azure.'),
-  azureWorkItemType: z.enum(['Tarea', 'Elemento de trabajo del product backlog', 'Spike', 'Bug']),
-  azureAssigneeId: z.string().optional(),
-  azureTags: z.array(z.string()).optional(),
+  title: z.string().min(1, 'Se requiere un título.'),
+  description: z.string().optional(),
+  discussion: z.string().optional(),
+  acceptanceCriteria: z.string().optional(),
 });
 
 type AzureCreationDialogProps = {
   ticket: Ticket;
 };
 
-const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
-
 export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>(ticket.azureTags || []);
 
+  const getTicketUrl = () => {
+    if (typeof window !== 'undefined') {
+      return `${window.location.origin}/tickets/${ticket.id}`;
+    }
+    return '';
+  };
+  
   const form = useForm<z.infer<typeof azureFormSchema>>({
     resolver: zodResolver(azureFormSchema),
     defaultValues: {
-      azureProject: ticket.azureProject ?? '',
-      azureWorkItemType: ticket.azureWorkItemType ?? 'Tarea',
-      azureAssigneeId: ticket.assignee.azure?.id ?? '',
-      azureTags: ticket.azureTags ?? [],
+      title: ticket.subject,
+      description: `Ticket Original: ${getTicketUrl()}`,
+      discussion: '',
+      acceptanceCriteria: '',
     },
   });
-  
-  const handleAddTag = () => {
-    if (tagInput && !tags.includes(tagInput)) {
-      const newTags = [...tags, tagInput];
-      setTags(newTags);
-      form.setValue('azureTags', newTags);
-      setTagInput('');
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    const newTags = tags.filter((tag) => tag !== tagToRemove);
-    setTags(newTags);
-    form.setValue('azureTags', newTags);
-  };
-
 
   function onSubmit(values: z.infer<typeof azureFormSchema>) {
     console.log('Creando item en Azure:', values);
@@ -104,7 +79,7 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Crear en Azure</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-[600px]">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader>
@@ -116,22 +91,13 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
             <div className="grid gap-4 py-4">
                <FormField
                   control={form.control}
-                  name="azureProject"
+                  name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Proyecto de Azure</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un proyecto" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {azureProjects.map(project => (
-                             <SelectItem key={project} value={project}>{project}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormLabel>Título</FormLabel>
+                       <FormControl>
+                          <Input {...field} />
+                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -139,23 +105,27 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
 
                 <FormField
                   control={form.control}
-                  name="azureWorkItemType"
+                  name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Tipo de Elemento de Trabajo</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un tipo" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Tarea">Tarea</SelectItem>
-                          <SelectItem value="Elemento de trabajo del product backlog">Elemento de trabajo del product backlog</SelectItem>
-                          <SelectItem value="Spike">Spike</SelectItem>
-                          <SelectItem value="Bug">Bug</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormLabel>Descripción</FormLabel>
+                       <FormControl>
+                          <Textarea className="min-h-[100px]" {...field} />
+                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                 <FormField
+                  control={form.control}
+                  name="discussion"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Discusión</FormLabel>
+                       <FormControl>
+                          <Textarea placeholder="Añadir comentarios o contexto adicional..." className="min-h-[100px]" {...field} />
+                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -163,95 +133,13 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
 
                  <FormField
                   control={form.control}
-                  name="azureAssigneeId"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Asignado de Azure</FormLabel>
-                       <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn(
-                                "w-full justify-between",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value
-                                ? users.find(
-                                    (user) => user.azure?.id === field.value
-                                  )?.name
-                                : "Seleccione un asignado de Azure"}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                          <Command>
-                            <CommandInput placeholder="Buscar asignado..." />
-                            <CommandList>
-                              <CommandEmpty>No se encontraron usuarios.</CommandEmpty>
-                              <CommandGroup>
-                                {users.filter(u => u.azure).map((user) => (
-                                  <CommandItem
-                                    value={user.name}
-                                    key={user.id}
-                                    onSelect={() => {
-                                      form.setValue("azureAssigneeId", user.azure!.id)
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        user.azure?.id === field.value
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      )}
-                                    />
-                                    {user.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="azureTags"
+                  name="acceptanceCriteria"
                   render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Etiquetas de Azure</FormLabel>
-                        <div className="flex gap-2">
-                           <Input 
-                            placeholder="Ej: UI, Frontend"
-                            value={tagInput}
-                            onChange={(e) => setTagInput(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    handleAddTag();
-                                }
-                            }}
-                           />
-                           <Button type="button" variant="outline" onClick={handleAddTag}><Plus className="h-4 w-4 mr-2" /> Añadir</Button>
-                        </div>
-                         <div className="flex flex-wrap gap-2 mt-2">
-                            {tags.map(tag => (
-                                <Badge key={tag} variant="secondary" className="gap-1">
-                                    <Tag className="h-3 w-3" />
-                                    {tag}
-                                    <button onClick={() => handleRemoveTag(tag)} className="ml-1 rounded-full hover:bg-background/50">
-                                        <X className="h-3 w-3" />
-                                    </button>
-                                </Badge>
-                            ))}
-                        </div>
+                      <FormLabel>Criterios de Aceptación</FormLabel>
+                       <FormControl>
+                          <Textarea placeholder="Definir los criterios que deben cumplirse para que este trabajo se considere completo..." className="min-h-[120px]" {...field} />
+                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
