@@ -42,6 +42,7 @@ import Image from 'next/image';
 
 const formSchema = z.object({
   subject: z.string().min(2, 'El asunto debe tener al menos 2 caracteres.').max(100),
+  product: z.string().optional(),
   description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
   assigneeId: z.string({ required_error: "Por favor seleccione un asignado."}),
   priority: z.enum(['Baja', 'Media', 'Alta', 'Urgente']),
@@ -56,6 +57,10 @@ type TicketFormProps = {
 };
 
 const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
+const productos = [
+  'web Segurarse - PO: Emliano Caserta',
+  'BOTMAKER - PO: Tomas Pichieri',
+];
 
 export function TicketForm({ ticket }: TicketFormProps) {
   const { toast } = useToast();
@@ -69,13 +74,14 @@ export function TicketForm({ ticket }: TicketFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       subject: ticket?.subject ?? '',
+      product: ticket?.product ?? '',
       description: ticket?.description ?? '',
       assigneeId: ticket?.assignee.id ?? '',
       priority: ticket?.priority ?? 'Media',
       status: ticket?.status ?? 'Por Hacer',
       azureProject: ticket?.azureProject ?? '',
       azureWorkItemType: ticket?.azureWorkItemType ?? 'Tarea',
-      azureTags: [],
+      azureTags: ticket?.azureTags ?? [],
     },
   });
 
@@ -158,6 +164,28 @@ export function TicketForm({ ticket }: TicketFormProps) {
                       <FormControl>
                         <Input placeholder="Ej: Arreglar bug de UI en la página de inicio de sesión" {...field} />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="product"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Referido al siguiente producto</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccione un producto" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {productos.map(producto => (
+                            <SelectItem key={producto} value={producto}>{producto}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

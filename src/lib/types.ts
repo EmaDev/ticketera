@@ -40,4 +40,5 @@ export type Ticket = {
   azureTags?: string[];
   comments: Comment[];
   attachments: Attachment[];
+  product?: string;
 };
