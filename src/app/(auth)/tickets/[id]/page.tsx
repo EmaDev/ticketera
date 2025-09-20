@@ -25,8 +25,6 @@ import {
   ChevronsRight,
   Pencil,
   AtSign,
-  Check,
-  ChevronsUpDown,
   File as FileIcon,
   X
 } from 'lucide-react';
@@ -34,7 +32,6 @@ import Image from 'next/image';
 import React, { useRef, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { cn } from '@/lib/utils';
 
 
 const getTicket = (id: string): Ticket | undefined => {

@@ -20,6 +20,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { tickets, users } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
+import * as React from 'react';
 
 export default function ProfilePage() {
   // For demonstration, we'll use the first user as the logged-in user.
@@ -153,6 +154,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-// Add a simple React Fragment import
-import * as React from 'react';
