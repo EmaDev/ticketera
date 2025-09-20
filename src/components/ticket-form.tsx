@@ -114,14 +114,6 @@ export function TicketForm({ ticket }: TicketFormProps) {
     router.push('/');
   }
 
-  function onCreateInAzure(values: z.infer<typeof formSchema>) {
-    toast({
-      title: "Creando en Azure...",
-      description: "Esto activaría una llamada a la API de Azure DevOps.",
-    });
-    console.log("Creando en Azure:", values);
-  }
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -342,13 +334,6 @@ export function TicketForm({ ticket }: TicketFormProps) {
            <Button variant="outline" asChild>
               <Link href="/">Cancelar</Link>
            </Button>
-           <Button
-            type="button"
-            onClick={() => onCreateInAzure(form.getValues())}
-            className="bg-accent text-accent-foreground hover:bg-accent/90"
-          >
-            Crear en Azure
-          </Button>
           <Button type="submit">{ticket ? 'Guardar Cambios' : 'Crear Ticket'}</Button>
         </div>
       </form>
