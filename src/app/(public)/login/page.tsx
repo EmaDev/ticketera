@@ -24,7 +24,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const router = useRouter();
   const { toast } = useToast();
-  const { login, isLoggedIn, user } = useAuthStore();
+  const { login, isLoggedIn } = useAuthStore();
 
   useEffect(() => {
     if (isLoggedIn) {

@@ -11,7 +11,7 @@ export function MainSidebar() {
   const pathname = usePathname();
 
   const menuItems = [
-    { href: '/', label: 'Panel', icon: Home },
+    { href: '/dashboard', label: 'Panel', icon: Home },
     { href: '/tickets/new', label: 'Nuevo Ticket', icon: PlusSquare },
     { href: '/profile', label: 'Perfil', icon: User },
   ];
