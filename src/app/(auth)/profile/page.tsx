@@ -7,6 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { tickets } from '@/lib/data';
 import React, { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 type Permissions = {
   'crear-ticket': boolean;
@@ -35,7 +37,28 @@ type Permissions = {
 
 // Mocked permissions for the logged-in user
 const initialPermissions: Record<string, Permissions> = {
-  dios: {
+  Admin: {
+    'crear-ticket': true,
+    'editar-ticket': true,
+    'cambiar-estado': true,
+    'importar-azure': true,
+    'crear-azure': true,
+  },
+  Developer: {
+    'crear-ticket': true,
+    'editar-ticket': true,
+    'cambiar-estado': true,
+    'importar-azure': false,
+    'crear-azure': false,
+  },
+  QA: {
+    'crear-ticket': true,
+    'editar-ticket': false,
+    'cambiar-estado': true,
+    'importar-azure': true,
+    'crear-azure': true,
+  },
+  'Project Manager': {
     'crear-ticket': true,
     'editar-ticket': true,
     'cambiar-estado': true,
@@ -53,21 +76,21 @@ const initialPermissions: Record<string, Permissions> = {
 
 export default function ProfilePage() {
   const { user: currentUser } = useAuthStore();
+  const { toast } = useToast();
   const [userPermissions, setUserPermissions] = useState<Permissions | null>(null);
+  const [hasChanges, setHasChanges] = useState(false);
 
-  const isAdmin = currentUser?.name === 'Dios';
+  const isAdmin = currentUser?.role === 'Admin';
 
   useEffect(() => {
     if (currentUser) {
-      const userType = currentUser.name === 'Dios' ? 'dios' : 'normal';
-      setUserPermissions(initialPermissions[userType]);
+      const userRole = currentUser.role || 'normal';
+      setUserPermissions(initialPermissions[userRole]);
     }
   }, [currentUser]);
 
 
   if (!currentUser || !userPermissions) {
-    // Ideally, a middleware/auth guard would handle this.
-    // Showing a loading or redirecting might be an option.
     return <div>Cargando perfil...</div>;
   }
   
@@ -81,7 +104,18 @@ export default function ProfilePage() {
         ...userPermissions,
         [permission]: !userPermissions[permission],
       });
+      setHasChanges(true);
     }
+  };
+
+  const handleSaveChanges = () => {
+    // Here you would typically make an API call to save the permissions
+    console.log('Guardando permisos:', userPermissions);
+    toast({
+      title: 'Permisos guardados',
+      description: 'Los permisos del usuario han sido actualizados.',
+    });
+    setHasChanges(false);
   };
 
 
@@ -113,8 +147,9 @@ export default function ProfilePage() {
             <div>
               <CardTitle className="text-2xl">{currentUser.name}</CardTitle>
               <CardDescription>
-                Ingeniero de Software en Azure Ticket Flow
+                {currentUser.email}
               </CardDescription>
+              <Badge variant="secondary" className="mt-2">{currentUser.role}</Badge>
             </div>
           </CardHeader>
         </Card>
@@ -144,6 +179,11 @@ export default function ProfilePage() {
               );
             })}
           </CardContent>
+          {isAdmin && hasChanges && (
+            <CardFooter>
+              <Button className="w-full" onClick={handleSaveChanges}>Guardar Cambios</Button>
+            </CardFooter>
+          )}
         </Card>
       </div>
 

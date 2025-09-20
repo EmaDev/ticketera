@@ -14,7 +14,9 @@ interface AuthState {
 const diosUser: User = {
     id: 'user-dios',
     name: 'Dios',
-    avatarUrl: 'https://placehold.co/40x40.png' 
+    avatarUrl: 'https://placehold.co/40x40.png',
+    email: 'admin@segurarse.com',
+    role: 'Admin',
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -24,11 +26,11 @@ export const useAuthStore = create<AuthState>()(
       isLoggedIn: false,
       login: (email) => {
         // In a real app, you'd verify password and fetch user from an API
-        if (email === 'admin@segurarse.com') {
+        if (email.toLowerCase() === 'admin@segurarse.com') {
           set({ user: diosUser, isLoggedIn: true });
         } else {
             // Find user in mock data
-            const foundUser = users.find(u => u.name.toLowerCase().replace(' ','.') + '@segurarse.com' === email.toLowerCase());
+            const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
             if (foundUser) {
                 set({ user: foundUser, isLoggedIn: true });
             } else {
