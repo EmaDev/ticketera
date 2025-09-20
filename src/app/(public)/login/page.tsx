@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -12,8 +14,29 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Workflow } from 'lucide-react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email === 'admin@segurarse.com' && password === 'dios123') {
+      router.push('/');
+    } else {
+      toast({
+        title: 'Credenciales Inválidas',
+        description: 'El correo electrónico o la contraseña son incorrectos.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
     <div className="w-full h-screen lg:grid lg:grid-cols-2">
       <div className="flex items-center justify-center py-12">
@@ -31,38 +54,48 @@ export default function LoginPage() {
             </TabsList>
             <TabsContent value="normal">
               <Card>
-                <CardHeader>
-                  <CardTitle>Acceso Normal</CardTitle>
-                  <CardDescription>
-                    Utiliza tu correo electrónico y contraseña.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="email">Correo Electrónico</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="m@ejemplo.com"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <div className="flex items-center">
-                      <Label htmlFor="password">Contraseña</Label>
-                      <Link
-                        href="#"
-                        className="ml-auto inline-block text-sm underline"
-                      >
-                        ¿Olvidaste tu contraseña?
-                      </Link>
+                <form onSubmit={handleLogin}>
+                  <CardHeader>
+                    <CardTitle>Acceso Normal</CardTitle>
+                    <CardDescription>
+                      Utiliza tu correo electrónico y contraseña.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="email">Correo Electrónico</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="m@ejemplo.com"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
                     </div>
-                    <Input id="password" type="password" required />
-                  </div>
-                  <Button type="submit" className="w-full">
-                    Iniciar Sesión
-                  </Button>
-                </CardContent>
+                    <div className="grid gap-2">
+                      <div className="flex items-center">
+                        <Label htmlFor="password">Contraseña</Label>
+                        <Link
+                          href="#"
+                          className="ml-auto inline-block text-sm underline"
+                        >
+                          ¿Olvidaste tu contraseña?
+                        </Link>
+                      </div>
+                      <Input
+                        id="password"
+                        type="password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                    </div>
+                    <Button type="submit" className="w-full">
+                      Iniciar Sesión
+                    </Button>
+                  </CardContent>
+                </form>
               </Card>
             </TabsContent>
             <TabsContent value="azure">
