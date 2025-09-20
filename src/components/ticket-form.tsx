@@ -149,8 +149,8 @@ export function TicketForm({ ticket }: TicketFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-2 space-y-8">
+        <div className="grid grid-cols-1 gap-8">
+          <div className="space-y-8">
             <Card>
               <CardHeader>
                 <CardTitle>Detalles del Ticket</CardTitle>
@@ -192,7 +192,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                     </FormItem>
                   )}
                 />
-                <FormField
+                 <FormField
                   control={form.control}
                   name="assigneeId"
                   render={({ field }) => (
@@ -460,8 +460,6 @@ export function TicketForm({ ticket }: TicketFormProps) {
                 />
               </CardContent>
             </Card>
-          </div>
-          <div className="space-y-8">
             {ticket && (
               <Card>
                 <CardHeader>
@@ -536,9 +534,3 @@ export function TicketForm({ ticket }: TicketFormProps) {
     </Form>
   );
 }
-
-    
-
-    
-
-    
