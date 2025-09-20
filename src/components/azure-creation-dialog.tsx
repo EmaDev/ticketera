@@ -149,7 +149,7 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
             trabajo en Azure DevOps para el ticket {ticket.id}.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="flex-grow pr-6 -mr-6">
+        <div className="flex-grow overflow-auto pr-6 -mr-6">
           <Form {...form}>
             <form id="azure-creation-form" className="space-y-4">
               <FormField
@@ -343,7 +343,7 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
               </FormItem>
             </form>
           </Form>
-        </ScrollArea>
+        </div>
         <DialogFooter className="pt-4">
           <Button
             type="button"
@@ -358,5 +358,3 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
     </Dialog>
   );
 }
-
-    
