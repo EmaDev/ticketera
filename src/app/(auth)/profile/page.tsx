@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Card,
@@ -8,7 +10,9 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { useAuthStore } from '@/lib/store/auth';
 import {
   Table,
   TableBody,
@@ -18,23 +22,43 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { tickets, users } from '@/lib/data';
-import { Separator } from '@/components/ui/separator';
+import { tickets } from '@/lib/data';
 import * as React from 'react';
 
 export default function ProfilePage() {
-  // For demonstration, we'll use the first user as the logged-in user.
-  const currentUser = users[0];
+  const { user: currentUser } = useAuthStore();
 
+  if (!currentUser) {
+    // Ideally, a middleware/auth guard would handle this.
+    // Showing a loading or redirecting might be an option.
+    return <div>Cargando perfil...</div>;
+  }
+  
   const assignedTickets = tickets.filter(
     (ticket) => ticket.assignee.id === currentUser.id
   );
+
+  // Mocked permissions for the logged-in user
+  const permissions = {
+    'dios': {
+      'crear-ticket': true,
+      'editar-ticket': true,
+      'cambiar-estado': true,
+      'importar-azure': true,
+      'crear-azure': true,
+    },
+    'normal': {
+      'crear-ticket': true,
+      'editar-ticket': false,
+      'cambiar-estado': false,
+      'importar-azure': false,
+      'crear-azure': false,
+    }
+  }
   
-  // Mock notifications for demonstration
-  const notifications = [
-    { id: 1, ticketId: 'TKT-001', ticketSubject: 'UI Bug on Login Screen', text: `${users[1].name} te mencionó en un comentario.`, createdAt: '2023-10-26T10:05:00Z' },
-    { id: 2, ticketId: 'TKT-004', ticketSubject: 'API documentation for v2 endpoints', text: 'Se te ha asignado un nuevo ticket.', createdAt: '2023-10-22T11:00:00Z' },
-  ];
+  const userType = currentUser.name === 'Dios' ? 'dios' : 'normal';
+  const userPermissions = permissions[userType];
+
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -53,28 +77,53 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <Card>
-        <CardHeader className="flex flex-row items-center gap-6">
-          <Avatar className="h-20 w-20">
-            <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="female avatar" />
-            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <div>
-            <CardTitle className="text-3xl">{currentUser.name}</CardTitle>
-            <CardDescription>
-              Ingeniero de Software en Azure Ticket Flow
-            </CardDescription>
-          </div>
-        </CardHeader>
-      </Card>
+    <div className="grid gap-8 md:grid-cols-3">
+      <div className="md:col-span-1 flex flex-col gap-8">
+        <Card>
+          <CardHeader className="flex flex-col items-center gap-4 text-center">
+            <Avatar className="h-24 w-24">
+              <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="female avatar" />
+              <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div>
+              <CardTitle className="text-2xl">{currentUser.name}</CardTitle>
+              <CardDescription>
+                Ingeniero de Software en Azure Ticket Flow
+              </CardDescription>
+            </div>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Permisos de Usuario</CardTitle>
+            <CardDescription>Las acciones que puedes realizar en el sistema.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <Checkbox id="perm-crear" checked={userPermissions['crear-ticket']} disabled />
+              <Label htmlFor="perm-crear" className="text-sm font-normal">Crear ticket</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+              <Checkbox id="perm-editar" checked={userPermissions['editar-ticket']} disabled />
+              <Label htmlFor="perm-editar" className="text-sm font-normal">Editar ticket</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+              <Checkbox id="perm-estado" checked={userPermissions['cambiar-estado']} disabled />
+              <Label htmlFor="perm-estado" className="text-sm font-normal">Cambiar estado del ticket</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+              <Checkbox id="perm-importar" checked={userPermissions['importar-azure']} disabled />
+              <Label htmlFor="perm-importar" className="text-sm font-normal">Importar información de Azure</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+              <Checkbox id="perm-crear-azure" checked={userPermissions['crear-azure']} disabled />
+              <Label htmlFor="perm-crear-azure" className="text-sm font-normal">Crear item en Azure</Label>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-      <Tabs defaultValue="tickets" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="tickets">Tickets Asignados</TabsTrigger>
-          <TabsTrigger value="notifications">Notificaciones</TabsTrigger>
-        </TabsList>
-        <TabsContent value="tickets">
+      <div className="md:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>Mis Tickets Asignados</CardTitle>
@@ -93,7 +142,7 @@ export default function ProfilePage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {assignedTickets.map((ticket) => (
+                  {assignedTickets.length > 0 ? assignedTickets.map((ticket) => (
                     <TableRow key={ticket.id}>
                       <TableCell className="font-medium">
                         <Link
@@ -113,44 +162,16 @@ export default function ProfilePage() {
                       </TableCell>
                       <TableCell>{ticket.subject}</TableCell>
                     </TableRow>
-                  ))}
+                  )) : (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center text-muted-foreground">No tienes tickets asignados.</TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
           </Card>
-        </TabsContent>
-        <TabsContent value="notifications">
-          <Card>
-            <CardHeader>
-              <CardTitle>Mis Notificaciones</CardTitle>
-              <CardDescription>
-                Actualizaciones de tickets y comentarios.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {notifications.map((notification, index) => (
-                    <React.Fragment key={notification.id}>
-                        <div className="flex items-start gap-4">
-                            <div className="flex-1">
-                                <p className="text-sm font-medium">
-                                    <Link href={`/tickets/${notification.ticketId}`} className="hover:underline text-primary">
-                                        {notification.ticketSubject}
-                                    </Link>
-                                </p>
-                                <p className="text-sm text-muted-foreground">{notification.text}</p>
-                                <p className="text-xs text-muted-foreground mt-1">{new Date(notification.createdAt).toLocaleString()}</p>
-                            </div>
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={`/tickets/${notification.ticketId}`}>Ver</Link>
-                            </Button>
-                        </div>
-                        {index < notifications.length - 1 && <Separator />}
-                    </React.Fragment>
-                ))}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      </div>
     </div>
   );
 }
