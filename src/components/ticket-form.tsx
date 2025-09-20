@@ -45,6 +45,7 @@ const formSchema = z.object({
   product: z.string().optional(),
   description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
   assigneeId: z.string({ required_error: "Por favor seleccione un asignado."}),
+  azureAssigneeId: z.string({ required_error: "Por favor seleccione un asignado de Azure."}),
   priority: z.enum(['Baja', 'Media', 'Alta', 'Urgente']),
   status: z.enum(['Por Hacer', 'En Progreso', 'Hecho', 'Bloqueado']),
   azureProject: z.string().min(1, 'El proyecto de Azure es requerido.'),
@@ -77,6 +78,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
       product: ticket?.product ?? '',
       description: ticket?.description ?? '',
       assigneeId: ticket?.assignee.id ?? '',
+      azureAssigneeId: ticket?.assignee.id ?? '',
       priority: ticket?.priority ?? 'Media',
       status: ticket?.status ?? 'Por Hacer',
       azureProject: ticket?.azureProject ?? '',
@@ -295,7 +297,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                 />
                  <FormField
                   control={form.control}
-                  name="assigneeId"
+                  name="azureAssigneeId"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>Asignado de Azure</FormLabel>
@@ -330,7 +332,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                                     value={user.name}
                                     key={user.id}
                                     onSelect={() => {
-                                      form.setValue("assigneeId", user.id)
+                                      form.setValue("azureAssigneeId", user.id)
                                     }}
                                   >
                                     <Check
@@ -451,6 +453,66 @@ export function TicketForm({ ticket }: TicketFormProps) {
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="assigneeId"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Asignado a</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className={cn(
+                                "w-full justify-between",
+                                !field.value && "text-muted-foreground"
+                              )}
+                            >
+                              {field.value
+                                ? users.find(
+                                    (user) => user.id === field.value
+                                  )?.name
+                                : "Seleccione un asignado"}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                          <Command>
+                            <CommandInput placeholder="Buscar asignado..." />
+                            <CommandList>
+                              <CommandEmpty>No se encontraron usuarios.</CommandEmpty>
+                              <CommandGroup>
+                                {users.map((user) => (
+                                  <CommandItem
+                                    value={user.name}
+                                    key={user.id}
+                                    onSelect={() => {
+                                      form.setValue("assigneeId", user.id)
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        user.id === field.value
+                                          ? "opacity-100"
+                                          : "opacity-0"
+                                      )}
+                                    />
+                                    {user.name}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </CardContent>
             </Card>
           </div>
@@ -472,3 +534,5 @@ export function TicketForm({ ticket }: TicketFormProps) {
     </Form>
   );
 }
+
+    
