@@ -45,19 +45,14 @@ const formSchema = z.object({
   product: z.string().optional(),
   description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
   assigneeId: z.string({ required_error: "Por favor seleccione un asignado."}),
-  azureAssigneeId: z.string({ required_error: "Por favor seleccione un asignado de Azure."}),
   priority: z.enum(['Baja', 'Media', 'Alta', 'Urgente']),
   status: z.enum(['Por Hacer', 'En Progreso', 'Hecho', 'Bloqueado']),
-  azureProject: z.string().min(1, 'El proyecto de Azure es requerido.'),
-  azureWorkItemType: z.enum(['Tarea', 'Elemento de trabajo del product backlog', 'Spike', 'Bug']),
-  azureTags: z.array(z.string()).optional(),
 });
 
 type TicketFormProps = {
   ticket?: Ticket;
 };
 
-const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
 const productos = [
   'web Segurarse - PO: Emliano Caserta',
   'BOTMAKER - PO: Tomas Pichieri',
@@ -69,7 +64,6 @@ export function TicketForm({ ticket }: TicketFormProps) {
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [tagInput, setTagInput] = useState('');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -78,12 +72,8 @@ export function TicketForm({ ticket }: TicketFormProps) {
       product: ticket?.product ?? '',
       description: ticket?.description ?? '',
       assigneeId: ticket?.assignee.id ?? '',
-      azureAssigneeId: ticket?.assignee.id ?? '',
       priority: ticket?.priority ?? 'Media',
       status: ticket?.status ?? 'Por Hacer',
-      azureProject: ticket?.azureProject ?? '',
-      azureWorkItemType: ticket?.azureWorkItemType ?? 'Tarea',
-      azureTags: ticket?.azureTags ?? [],
     },
   });
 
@@ -114,20 +104,6 @@ export function TicketForm({ ticket }: TicketFormProps) {
         fileInputRef.current.value = '';
     }
   }
-
-  const handleAddTag = () => {
-    if (tagInput.trim() !== '') {
-      const currentTags = form.getValues('azureTags') || [];
-      form.setValue('azureTags', [...currentTags, tagInput.trim()]);
-      setTagInput('');
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    const currentTags = form.getValues('azureTags') || [];
-    form.setValue('azureTags', currentTags.filter(tag => tag !== tagToRemove));
-  };
-
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     toast({
@@ -192,7 +168,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                     </FormItem>
                   )}
                 />
-                 <FormField
+                <FormField
                   control={form.control}
                   name="assigneeId"
                   render={({ field }) => (
@@ -304,162 +280,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                 />
               </CardContent>
             </Card>
-             <Card>
-              <CardHeader>
-                <CardTitle>Azure DevOps</CardTitle>
-                 <CardDescription>Configure las opciones de integración de Azure DevOps.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                 <FormField
-                  control={form.control}
-                  name="azureProject"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Proyecto de Azure</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un proyecto" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {azureProjects.map(project => (
-                            <SelectItem key={project} value={project}>{project}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="azureWorkItemType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tipo de Elemento de Trabajo</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un tipo de elemento de trabajo" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Tarea">Tarea</SelectItem>
-                          <SelectItem value="Elemento de trabajo del product backlog">Elemento de trabajo del product backlog</SelectItem>
-                          <SelectItem value="Spike">Spike</SelectItem>
-                           <SelectItem value="Bug">Bug</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="azureAssigneeId"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Asignado de Azure</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn(
-                                "w-full justify-between",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value
-                                ? users.find(
-                                    (user) => user.id === field.value
-                                  )?.name
-                                : "Seleccione un asignado"}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                          <Command>
-                            <CommandInput placeholder="Buscar asignado..." />
-                            <CommandList>
-                              <CommandEmpty>No se encontraron usuarios.</CommandEmpty>
-                              <CommandGroup>
-                                {users.map((user) => (
-                                  <CommandItem
-                                    value={user.name}
-                                    key={user.id}
-                                    onSelect={() => {
-                                      form.setValue("azureAssigneeId", user.id)
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        user.id === field.value
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      )}
-                                    />
-                                    {user.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="azureTags"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Etiquetas de Azure</FormLabel>
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Ej: UI, Frontend"
-                          value={tagInput}
-                          onChange={(e) => setTagInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleAddTag();
-                            }
-                          }}
-                        />
-                        <Button type="button" variant="outline" onClick={handleAddTag}>
-                          <Plus className="h-4 w-4 mr-2" /> Añadir
-                        </Button>
-                      </div>
-                      <FormDescription>
-                        Añada etiquetas relevantes para este elemento de trabajo en Azure.
-                      </FormDescription>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {field.value?.map((tag) => (
-                          <Badge key={tag} variant="secondary" className="flex items-center gap-1">
-                            {tag}
-                            <button
-                              type="button"
-                              className="rounded-full hover:bg-muted-foreground/20"
-                              onClick={() => handleRemoveTag(tag)}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </Badge>
-                        ))}
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
+            
             {ticket && (
               <Card>
                 <CardHeader>
