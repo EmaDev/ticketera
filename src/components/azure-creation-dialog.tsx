@@ -52,17 +52,25 @@ import { ScrollArea } from './ui/scroll-area';
 
 const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
 const workItemTypes = ['Task', 'PBI', 'Defect', 'Epic', 'Spike'];
+const severities = ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'];
 
 const azureFormSchema = z.object({
   title: z.string().min(1, 'Se requiere un título.'),
   description: z.string().optional(),
-  acceptanceCriteria: z.string().optional(),
   azureProject: z.string({ required_error: 'Por favor seleccione un proyecto.' }),
   azureWorkItemType: z.enum(['Task', 'PBI', 'Defect', 'Epic', 'Spike'], {
     required_error: 'Por favor seleccione un tipo de elemento.',
   }),
   azureAssigneeId: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  
+  // Conditional fields
+  acceptanceCriteria: z.string().optional(),
+  storyPoints: z.coerce.number().optional(),
+  reproSteps: z.string().optional(),
+  severity: z.string().optional(),
+  areaPath: z.string().optional(),
+  effort: z.string().optional(),
 });
 
 type AzureCreationDialogProps = {
@@ -88,12 +96,13 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
     defaultValues: {
       title: ticket.subject,
       description: `${ticket.description}\n\nTicket Original: ${getTicketUrl()}`,
-      acceptanceCriteria: '',
       azureProject: ticket.azureProject || '',
       azureWorkItemType: 'Task',
       tags: ticket.azureTags || [],
     },
   });
+
+  const workItemType = form.watch('azureWorkItemType');
 
   const handleAddTag = () => {
     if (tagInput && !tags.includes(tagInput)) {
@@ -284,23 +293,116 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="acceptanceCriteria"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Criterios de Aceptación</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Definir los criterios que deben cumplirse para que este trabajo se considere completo..."
-                        className="min-h-[120px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {workItemType === 'PBI' && (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="acceptanceCriteria"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Criterios de Aceptación</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Definir los criterios que deben cumplirse..."
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="storyPoints"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Story Points</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="Ej: 8" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
+
+            {workItemType === 'Defect' && (
+                <>
+                    <FormField
+                    control={form.control}
+                    name="reproSteps"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Pasos para Reproducir (Repro Steps)</FormLabel>
+                        <FormControl>
+                            <Textarea
+                            placeholder="Describe los pasos para reproducir el bug..."
+                            {...field}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="severity"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Severidad</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                <SelectValue placeholder="Seleccione la severidad" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {severities.map((severity) => (
+                                <SelectItem key={severity} value={severity}>
+                                    {severity}
+                                </SelectItem>
+                                ))}
+                            </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="areaPath"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>System.AreaPath</FormLabel>
+                            <FormControl>
+                            <Input placeholder="Ej: MyProject\MyTeam" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    </div>
+                </>
+            )}
+
+            {workItemType === 'Spike' && (
+                <FormField
+                    control={form.control}
+                    name="effort"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Esfuerzo (Effort)</FormLabel>
+                        <FormControl>
+                        <Input placeholder="Ej: 16 (horas)" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            )}
+
 
               <FormItem>
                 <FormLabel>Etiquetas de Azure</FormLabel>
@@ -338,7 +440,7 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
             </form>
           </Form>
         </div>
-        <DialogFooter className="pt-4">
+        <DialogFooter className="pt-4 mt-4 border-t">
           <Button
             type="button"
             variant="ghost"
