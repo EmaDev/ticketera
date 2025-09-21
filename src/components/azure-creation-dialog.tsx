@@ -51,22 +51,16 @@ import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
 
 const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
-const workItemTypes = [
-  'Tarea',
-  'Elemento de trabajo del product backlog',
-  'Spike',
-  'Bug',
-];
+const workItemTypes = ['Task', 'PBI', 'Defect', 'Epic', 'Spike'];
 
 const azureFormSchema = z.object({
   title: z.string().min(1, 'Se requiere un título.'),
   description: z.string().optional(),
   acceptanceCriteria: z.string().optional(),
   azureProject: z.string({ required_error: 'Por favor seleccione un proyecto.' }),
-  azureWorkItemType: z.enum(
-    ['Tarea', 'Elemento de trabajo del product backlog', 'Spike', 'Bug'],
-    { required_error: 'Por favor seleccione un tipo de elemento.' }
-  ),
+  azureWorkItemType: z.enum(['Task', 'PBI', 'Defect', 'Epic', 'Spike'], {
+    required_error: 'Por favor seleccione un tipo de elemento.',
+  }),
   azureAssigneeId: z.string().optional(),
   tags: z.array(z.string()).optional(),
 });
@@ -96,7 +90,7 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
       description: `${ticket.description}\n\nTicket Original: ${getTicketUrl()}`,
       acceptanceCriteria: '',
       azureProject: ticket.azureProject || '',
-      azureWorkItemType: ticket.azureWorkItemType || 'Tarea',
+      azureWorkItemType: 'Task',
       tags: ticket.azureTags || [],
     },
   });
