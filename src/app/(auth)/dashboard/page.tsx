@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { PlusCircle, MoreHorizontal, ListFilter, Search } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ListFilter, Search, X } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -66,6 +66,15 @@ export default function Dashboard() {
         : [...prev, status]
     );
   };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilters([]);
+    setDateRange(undefined);
+    // We need a way to clear the date picker from the outside.
+    // For now, this just clears the state. A more robust solution might involve passing a reset function.
+    // A simple way is to rely on dateRange being undefined. Let's modify DatePickerWithRange to accept a value.
+  }
   
   const filteredTickets = useMemo(() => {
     return tickets.filter(ticket => {
@@ -82,13 +91,17 @@ export default function Dashboard() {
 
       const matchesDate = 
         !dateRange ||
-        (dateRange.from && dateRange.to && ticketDate >= dateRange.from && ticketDate <= dateRange.to) ||
+        (!dateRange.from && !dateRange.to) ||
         (dateRange.from && !dateRange.to && ticketDate >= dateRange.from) ||
-        (!dateRange.from && dateRange.to && ticketDate <= dateRange.to);
+        (!dateRange.from && dateRange.to && ticketDate <= dateRange.to) ||
+        (dateRange.from && dateRange.to && ticketDate >= dateRange.from && ticketDate <= dateRange.to);
+        
 
       return matchesSearch && matchesStatus && matchesDate;
     });
   }, [searchTerm, statusFilters, dateRange]);
+  
+  const areFiltersActive = searchTerm || statusFilters.length > 0 || dateRange?.from || dateRange?.to;
 
 
   return (
@@ -112,8 +125,8 @@ export default function Dashboard() {
           <CardDescription>
             Una lista de todos los tickets en tu espacio de trabajo.
           </CardDescription>
-          <div className="mt-4 flex items-center gap-2">
-            <div className="relative flex-1">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[200px] sm:min-w-[300px]">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 type="search"
@@ -123,7 +136,7 @@ export default function Dashboard() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-             <DatePickerWithRange onDateChange={setDateRange} />
+             <DatePickerWithRange value={dateRange} onDateChange={setDateRange} />
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-9 gap-1">
@@ -147,6 +160,12 @@ export default function Dashboard() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            {areFiltersActive && (
+                 <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 gap-1">
+                    <X className="h-4 w-4" />
+                    Limpiar Filtros
+                </Button>
+            )}
           </div>
         </CardHeader>
         <CardContent>

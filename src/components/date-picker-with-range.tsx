@@ -17,10 +17,15 @@ import {
 
 type DatePickerWithRangeProps = React.HTMLAttributes<HTMLDivElement> & {
     onDateChange: (dateRange: DateRange | undefined) => void;
+    value?: DateRange | undefined;
 }
 
-export function DatePickerWithRange({ className, onDateChange }: DatePickerWithRangeProps) {
-  const [date, setDate] = React.useState<DateRange | undefined>(undefined);
+export function DatePickerWithRange({ className, onDateChange, value }: DatePickerWithRangeProps) {
+  const [date, setDate] = React.useState<DateRange | undefined>(value);
+
+  React.useEffect(() => {
+    setDate(value)
+  }, [value])
 
   React.useEffect(() => {
     onDateChange(date);
