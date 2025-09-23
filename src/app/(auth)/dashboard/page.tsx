@@ -161,9 +161,9 @@ export default function Dashboard() {
               </DropdownMenuContent>
             </DropdownMenu>
             {areFiltersActive && (
-                 <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 gap-1">
+                 <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 px-2 text-destructive hover:text-destructive">
                     <X className="h-4 w-4" />
-                    Limpiar Filtros
+                    <span className="text-xs">Limpiar</span>
                 </Button>
             )}
           </div>
