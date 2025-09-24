@@ -15,6 +15,7 @@ export default {
         code: ['monospace'],
       },
       colors: {
+        'login-splash': '#3f84ff',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

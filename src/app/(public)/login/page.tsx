@@ -131,10 +131,10 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-      <div className="hidden bg-muted lg:flex lg:flex-col lg:items-center lg:justify-center p-12 text-center">
-        <Workflow className="h-16 w-16 text-primary mb-4" />
+      <div className="hidden bg-login-splash lg:flex lg:flex-col lg:items-center lg:justify-center p-12 text-center text-white">
+        <Workflow className="h-16 w-16 text-white mb-4" />
         <h2 className="text-3xl font-bold">Ticketera 2.0</h2>
-        <p className="text-muted-foreground mt-2">
+        <p className="opacity-80 mt-2">
             La solución definitiva para la gestión de tickets integrada con Azure DevOps.
         </p>
       </div>
