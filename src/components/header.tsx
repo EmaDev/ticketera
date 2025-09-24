@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -41,7 +40,7 @@ export function Header() {
       </Sheet>
 
       <div className="w-full flex-1">
-        
+        {/* The title can be added here if needed in the future */}
       </div>
 
       <DropdownMenu>
