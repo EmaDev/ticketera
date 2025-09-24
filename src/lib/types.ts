@@ -38,13 +38,14 @@ export type TicketStatus =
   | "Resuelto"
   | "Cerrado";
 
+export type TicketPriority = 'Baja' | 'Media' | 'Alta' | 'Urgente';
 
 export type Ticket = {
   id: string;
   subject: string;
   description: string;
   status: TicketStatus;
-  priority: 'Baja' | 'Media' | 'Alta' | 'Urgente';
+  priority: TicketPriority;
   creator: User;
   assignee: User;
   createdAt: string;

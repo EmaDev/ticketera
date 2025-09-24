@@ -1,7 +1,7 @@
 'use client';
 
 import { tickets, users } from '@/lib/data';
-import type { Ticket, User, TicketStatus } from '@/lib/types';
+import type { Ticket, User, TicketStatus, TicketPriority } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -27,7 +27,11 @@ import {
   AtSign,
   File as FileIcon,
   X,
-  ExternalLink
+  ExternalLink,
+  ChevronsUp,
+  ChevronUp,
+  Equal,
+  ChevronDown
 } from 'lucide-react';
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
@@ -70,6 +74,24 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
         return 'outline';
     }
   };
+
+  const getPriorityProps = (priority: TicketPriority): { variant: "destructive" | "secondary" | "outline", icon: React.ElementType } => {
+    switch (priority) {
+      case 'Urgente':
+        return { variant: 'destructive', icon: ChevronsUp };
+      case 'Alta':
+        return { variant: 'destructive', icon: ChevronUp };
+      case 'Media':
+        return { variant: 'secondary', icon: Equal };
+      case 'Baja':
+        return { variant: 'outline', icon: ChevronDown };
+      default:
+        return { variant: 'outline', icon: Flag };
+    }
+  };
+  
+  const priorityProps = getPriorityProps(ticket.priority);
+  const PriorityIcon = priorityProps.icon;
 
   const handleFileAttach = () => {
     fileInputRef.current?.click();
@@ -216,7 +238,10 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                 </div>
                  <div className="flex items-center justify-between">
                     <span className="text-muted-foreground flex items-center gap-2"><Flag className="w-4 h-4"/> Prioridad</span>
-                    <span>{ticket.priority}</span>
+                     <Badge variant={priorityProps.variant} className="gap-1">
+                        <PriorityIcon className="h-3 w-3" />
+                        {ticket.priority}
+                      </Badge>
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between">

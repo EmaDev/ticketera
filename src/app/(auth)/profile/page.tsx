@@ -26,7 +26,9 @@ import { Badge } from '@/components/ui/badge';
 import { tickets } from '@/lib/data';
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { User, TicketStatus } from '@/lib/types';
+import { User, TicketStatus, TicketPriority } from '@/lib/types';
+import { ChevronsUp, ChevronUp, Equal, ChevronDown, Flag } from 'lucide-react';
+
 
 type Permissions = {
   'crear-ticket': boolean;
@@ -123,6 +125,22 @@ export default function ProfilePage() {
     }
   };
 
+  const getPriorityProps = (priority: TicketPriority): { variant: "destructive" | "secondary" | "outline", icon: React.ElementType } => {
+    switch (priority) {
+      case 'Urgente':
+        return { variant: 'destructive', icon: ChevronsUp };
+      case 'Alta':
+        return { variant: 'destructive', icon: ChevronUp };
+      case 'Media':
+        return { variant: 'secondary', icon: Equal };
+      case 'Baja':
+        return { variant: 'outline', icon: ChevronDown };
+      default:
+        return { variant: 'outline', icon: Flag };
+    }
+  };
+
+
   return (
     <div className="grid gap-8 md:grid-cols-3">
       <div className="md:col-span-1 flex flex-col gap-8">
@@ -194,27 +212,34 @@ export default function ProfilePage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {assignedTickets.length > 0 ? assignedTickets.map((ticket) => (
-                    <TableRow key={ticket.id}>
-                      <TableCell className="font-medium">
-                        <Link
-                          href={`/tickets/${ticket.id}`}
-                          className="hover:underline text-primary"
-                        >
-                          {ticket.id}
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={getStatusVariant(ticket.status)}>
-                          {ticket.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{ticket.priority}</Badge>
-                      </TableCell>
-                      <TableCell>{ticket.subject}</TableCell>
-                    </TableRow>
-                  )) : (
+                  {assignedTickets.length > 0 ? assignedTickets.map((ticket) => {
+                    const priorityProps = getPriorityProps(ticket.priority);
+                    const PriorityIcon = priorityProps.icon;
+                    return (
+                      <TableRow key={ticket.id}>
+                        <TableCell className="font-medium">
+                          <Link
+                            href={`/tickets/${ticket.id}`}
+                            className="hover:underline text-primary"
+                          >
+                            {ticket.id}
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={getStatusVariant(ticket.status)}>
+                            {ticket.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                           <Badge variant={priorityProps.variant} className="gap-1">
+                            <PriorityIcon className="h-3 w-3" />
+                            {ticket.priority}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{ticket.subject}</TableCell>
+                      </TableRow>
+                    )
+                  }) : (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center text-muted-foreground">No tienes tickets asignados.</TableCell>
                     </TableRow>

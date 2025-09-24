@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { PlusCircle, MoreHorizontal, ListFilter, Search, X } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ListFilter, Search, X, Flag, ChevronsUp, ChevronUp, Equal, ChevronDown } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { tickets } from '@/lib/data';
-import type { Ticket, TicketStatus } from '@/lib/types';
+import type { Ticket, TicketStatus, TicketPriority } from '@/lib/types';
 import { DateRange } from 'react-day-picker';
 import { DatePickerWithRange } from '@/components/date-picker-with-range';
 
@@ -56,6 +56,22 @@ export default function Dashboard() {
         return 'outline';
     }
   };
+  
+  const getPriorityProps = (priority: TicketPriority): { variant: "destructive" | "secondary" | "outline", icon: React.ElementType } => {
+    switch (priority) {
+      case 'Urgente':
+        return { variant: 'destructive', icon: ChevronsUp };
+      case 'Alta':
+        return { variant: 'destructive', icon: ChevronUp };
+      case 'Media':
+        return { variant: 'secondary', icon: Equal };
+      case 'Baja':
+        return { variant: 'outline', icon: ChevronDown };
+      default:
+        return { variant: 'outline', icon: Flag };
+    }
+  };
+
 
   const allStatuses = useMemo(() => Array.from(new Set(tickets.map(t => t.status))), []);
 
@@ -184,49 +200,56 @@ export default function Dashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredTickets.map((ticket) => (
-                <TableRow key={ticket.id}>
-                  <TableCell className="font-medium">
-                    <Link href={`/tickets/${ticket.id}`} className="hover:underline text-primary">
-                      {ticket.id}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(ticket.status)}>
-                      {ticket.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                     <Badge variant="outline">{ticket.priority}</Badge>
-                  </TableCell>
-                  <TableCell>{ticket.subject}</TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {ticket.creator.name}
-                  </TableCell>
-                   <TableCell className="hidden md:table-cell">
-                    {ticket.assignee.name}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Alternar menú</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                        <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}/edit`}>Editar</Link></DropdownMenuItem>
-                        <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}`}>Ver Detalles</Link></DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {filteredTickets.map((ticket) => {
+                const priorityProps = getPriorityProps(ticket.priority);
+                const PriorityIcon = priorityProps.icon;
+                return (
+                  <TableRow key={ticket.id}>
+                    <TableCell className="font-medium">
+                      <Link href={`/tickets/${ticket.id}`} className="hover:underline text-primary">
+                        {ticket.id}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={getStatusVariant(ticket.status)}>
+                        {ticket.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <Badge variant={priorityProps.variant} className="gap-1">
+                        <PriorityIcon className="h-3 w-3" />
+                        {ticket.priority}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{ticket.subject}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {ticket.creator.name}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {ticket.assignee.name}
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Alternar menú</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                          <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}/edit`}>Editar</Link></DropdownMenuItem>
+                          <DropdownMenuItem asChild><Link href={`/tickets/${ticket.id}`}>Ver Detalles</Link></DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </Table>
         </CardContent>
