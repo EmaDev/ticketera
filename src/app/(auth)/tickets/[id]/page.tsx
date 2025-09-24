@@ -107,7 +107,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
        <div className="flex items-center gap-4">
         <h1 className="text-lg font-semibold md:text-2xl truncate">{ticket.subject}</h1>
         <div className="ml-auto flex items-center gap-2">
-          {canAccessAzure && ticket && <AzureCreationDialog ticket={ticket} />}
+          {canAccessAzure && ticket && !ticket.hasAzureWI && <AzureCreationDialog ticket={ticket} />}
           <Button asChild size="sm" className="h-8 gap-1">
             <Link href={`/tickets/${ticket.id}/edit`}>
               <Pencil className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
             </CardContent>
           </Card>
 
-          {canAccessAzure && (
+          {canAccessAzure && ticket.hasAzureWI && (
             <Card>
               <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -311,3 +311,5 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
     </div>
   );
 }
+
+    
