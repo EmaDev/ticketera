@@ -135,7 +135,7 @@ export default function LoginPage() {
         <SegurarseLogo className="h-16 w-auto text-white mb-4" />
         <h2 className="text-3xl font-bold">Ticketera 2.0</h2>
         <p className="opacity-80 mt-2">
-            La solución definitiva para la gestión de tickets integrada con Azure DevOps.
+            Gestion de tickets integrada a Azure DevOps
         </p>
       </div>
     </div>
