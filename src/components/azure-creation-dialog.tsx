@@ -82,9 +82,10 @@ const azureFormSchema = z.object({
 
 type AzureCreationDialogProps = {
   ticket: Ticket;
+  onAzureCreate: (data: { project: string; workItemType: 'Task' | 'PBI' | 'Defect' | 'Epic' | 'Spike'; tags: string[] }) => void;
 };
 
-export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
+export function AzureCreationDialog({ ticket, onAzureCreate }: AzureCreationDialogProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [tagInput, setTagInput] = useState('');
@@ -132,6 +133,14 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
       title: 'Item de Azure Creado',
       description: `El ticket ${ticket.id} ha sido vinculado a Azure DevOps.`,
     });
+    
+    // In a real app, this data would come from the API response
+    onAzureCreate({
+      project: values.azureProject,
+      workItemType: values.azureWorkItemType,
+      tags: values.tags || [],
+    });
+
     setOpen(false);
   }
 

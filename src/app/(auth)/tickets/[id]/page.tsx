@@ -30,7 +30,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import Image from 'next/image';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { useAuthStore } from '@/lib/store/auth';
@@ -38,11 +38,21 @@ import { AzureCreationDialog } from '@/components/azure-creation-dialog';
 
 
 const getTicket = (id: string): Ticket | undefined => {
+  // In a real app, this would be a deep copy to prevent mutation.
   return tickets.find((ticket) => ticket.id === id);
 };
 
 export default function TicketDetailsPage({ params }: { params: { id:string } }) {
-  const ticket = getTicket(params.id);
+  const [ticket, setTicket] = useState<Ticket | undefined>(undefined);
+  
+  useEffect(() => {
+    // We use a state to hold the ticket data so we can update it client-side
+    const initialTicket = getTicket(params.id);
+    if (initialTicket) {
+      setTicket(JSON.parse(JSON.stringify(initialTicket)));
+    }
+  }, [params.id]);
+  
   const { user: currentUser } = useAuthStore();
   const [newComment, setNewComment] = useState('');
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -50,7 +60,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
   const [mentionPopoverOpen, setMentionPopoverOpen] = useState(false);
 
   if (!ticket) {
-    notFound();
+    return <div>Cargando ticket...</div>;
   }
 
   const canAccessAzure = currentUser?.permissions.includes('crear-azure');
@@ -90,6 +100,17 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
     }
   };
   
+  const onAzureCreation = (azureData: { project: string; workItemType: 'Task' | 'PBI' | 'Defect' | 'Epic' | 'Spike'; tags: string[] }) => {
+    if (ticket) {
+      setTicket({
+        ...ticket,
+        hasAzureWI: true,
+        azureProject: azureData.project,
+        azureWorkItemType: azureData.workItemType,
+        azureTags: azureData.tags,
+      });
+    }
+  };
 
   const handleFileAttach = () => {
     fileInputRef.current?.click();
@@ -111,7 +132,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
        <div className="flex items-center gap-4">
         <h1 className="text-lg font-semibold md:text-2xl truncate">{ticket.subject}</h1>
         <div className="ml-auto flex items-center gap-2">
-          {canAccessAzure && ticket && !ticket.hasAzureWI && <AzureCreationDialog ticket={ticket} />}
+          {canAccessAzure && ticket && !ticket.hasAzureWI && <AzureCreationDialog ticket={ticket} onAzureCreate={onAzureCreation} />}
           <Button asChild size="sm" className="h-8 gap-1">
             <Link href={`/tickets/${ticket.id}/edit`}>
               <Pencil className="h-3.5 w-3.5" />
