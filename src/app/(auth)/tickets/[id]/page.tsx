@@ -63,6 +63,10 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
       case 'En progreso':
       case 'En análisis':
       case 'En pruebas':
+      case 'Falta información':
+      case 'Cargado en backlog':
+      case 'Escalado':
+      case 'Pendiente publicación':
         return 'secondary';
       case 'Descartado':
         return 'destructive';
@@ -261,8 +265,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
             <Card>
               <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                      <Image src="https://placehold.co/24x24.png" alt="Azure DevOps logo" width={24} height={24} data-ai-hint="azure logo"/>
-                      Azure DevOps
+                      Azure DevOps - {ticket.azureWorkItemType}
                   </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 text-sm">
