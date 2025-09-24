@@ -171,7 +171,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccione un producto" />
+                            <SelectValue placeholder="Selecciona un producto" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
