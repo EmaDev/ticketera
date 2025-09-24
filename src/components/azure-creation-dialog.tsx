@@ -54,7 +54,7 @@ const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera']
 const workItemTypes = ['Task', 'PBI', 'Defect', 'Epic', 'Spike'];
 const severities = ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'];
 const priorities: TicketPriority[] = ['Baja', 'Media', 'Alta', 'Urgente'];
-const countries = ['Argentina', 'Uruguay', 'Global'];
+const countries = ['Argentina', 'Argentina-Brasil', 'Argentina-Uruguay', 'Brasil', 'Paraguay', 'Uruguay'];
 
 const azureFormSchema = z.object({
   title: z.string().min(1, 'Se requiere un título.'),
