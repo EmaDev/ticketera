@@ -34,6 +34,7 @@ export const tickets: Ticket[] = [
     azureWorkItemType: 'Defect',
     azureTags: ['UI', 'Móvil', 'Bug'],
     product: 'web Segurarse - PO: Emliano Caserta',
+    hasAzureWI: true,
     comments: [
       { id: 'comment-1', author: users[1], content: "Me pondré a ello de inmediato.", createdAt: '2023-10-26T10:05:00Z' },
       { id: 'comment-2', author: users[0], content: "Gracias, avísame si necesitas más detalles.", createdAt: '2023-10-26T10:07:00Z' },
@@ -57,6 +58,7 @@ export const tickets: Ticket[] = [
     azureWorkItemType: 'PBI',
     azureTags: ['Dashboard', 'Feature'],
     product: 'BOTMAKER - PO: Tomas Pichieri',
+    hasAzureWI: true,
     comments: [
        { id: 'comment-3', author: users[3], content: "Empecé a trabajar en la lógica de obtención de datos.", createdAt: '2023-10-26T09:45:00Z' },
     ],
@@ -77,6 +79,7 @@ export const tickets: Ticket[] = [
     azureProject: 'Proyecto Titán',
     azureWorkItemType: 'Task',
     azureTags: ['Backend', 'Base de datos'],
+    hasAzureWI: false,
     comments: [],
     attachments: [],
   },
@@ -92,6 +95,7 @@ export const tickets: Ticket[] = [
     updatedAt: '2023-10-25T16:00:00Z',
     azureProject: 'Proyecto Fénix',
     azureWorkItemType: 'Task',
+    hasAzureWI: false,
     comments: [],
     attachments: [],
   },
@@ -107,6 +111,7 @@ export const tickets: Ticket[] = [
     updatedAt: '2023-10-22T13:00:00Z',
     azureProject: 'Proyecto Quimera',
     azureWorkItemType: 'Spike',
+    hasAzureWI: false,
     comments: [
       { id: 'comment-4', author: users[9], content: "Bloqueado a la espera de acceso a los entornos de sandbox de los proveedores.", createdAt: '2023-10-22T13:00:00Z' },
     ],

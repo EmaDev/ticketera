@@ -56,4 +56,5 @@ export type Ticket = {
   azureProject?: string;
   azureWorkItemType?: 'Task' | 'PBI' | 'Defect' | 'Epic' | 'Spike';
   azureTags?: string[];
+  hasAzureWI?: boolean;
 };
