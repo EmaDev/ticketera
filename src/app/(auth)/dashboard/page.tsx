@@ -269,7 +269,7 @@ export default function Dashboard() {
                       <TableCell className="hidden lg:table-cell">
                         {ticket.hasAzureWI ? (
                           <a href="#" className="flex items-center gap-1 text-primary hover:underline">
-                            <Image src="https://placehold.co/16x16.png" alt="Azure DevOps logo" width={16} height={16} data-ai-hint="azure logo"/>
+                            <span>{ticket.azureWorkItemType}</span>
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
