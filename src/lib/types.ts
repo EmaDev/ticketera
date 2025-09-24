@@ -25,11 +25,25 @@ export type Comment = {
   createdAt: string;
 };
 
+export type TicketStatus = 
+  | "Abierto"
+  | "En análisis"
+  | "Falta información"
+  | "Cargado en backlog"
+  | "En progreso"
+  | "Escalado"
+  | "En pruebas"
+  | "Descartado"
+  | "Pendiente publicación"
+  | "Resuelto"
+  | "Cerrado";
+
+
 export type Ticket = {
   id: string;
   subject: string;
   description: string;
-  status: 'Por Hacer' | 'En Progreso' | 'Hecho' | 'Bloqueado';
+  status: TicketStatus;
   priority: 'Baja' | 'Media' | 'Alta' | 'Urgente';
   creator: User;
   assignee: User;

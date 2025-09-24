@@ -35,10 +35,23 @@ import { Check, ChevronsUpDown, Paperclip, File as FileIcon, X, Bold, Italic, Li
 import { Badge } from '@/components/ui/badge';
 
 import { tickets, users } from '@/lib/data';
-import type { Ticket } from '@/lib/types';
+import type { Ticket, TicketStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
+const ticketStatuses: TicketStatus[] = [
+  "Abierto",
+  "En análisis",
+  "Falta información",
+  "Cargado en backlog",
+  "En progreso",
+  "Escalado",
+  "En pruebas",
+  "Descartado",
+  "Pendiente publicación",
+  "Resuelto",
+  "Cerrado"
+];
 
 const formSchema = z.object({
   subject: z.string().min(2, 'El asunto debe tener al menos 2 caracteres.').max(100),
@@ -46,7 +59,7 @@ const formSchema = z.object({
   description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres.'),
   assigneeId: z.string({ required_error: "Por favor seleccione un asignado."}),
   priority: z.enum(['Baja', 'Media', 'Alta', 'Urgente']),
-  status: z.enum(['Por Hacer', 'En Progreso', 'Hecho', 'Bloqueado']),
+  status: z.enum(ticketStatuses as [TicketStatus, ...TicketStatus[]]),
 });
 
 type TicketFormProps = {
@@ -73,7 +86,7 @@ export function TicketForm({ ticket }: TicketFormProps) {
       description: ticket?.description ?? '',
       assigneeId: ticket?.assignee.id ?? '',
       priority: ticket?.priority ?? 'Media',
-      status: ticket?.status ?? 'Por Hacer',
+      status: ticket?.status ?? 'Abierto',
     },
   });
 
@@ -292,10 +305,9 @@ export function TicketForm({ ticket }: TicketFormProps) {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="Por Hacer">Por Hacer</SelectItem>
-                            <SelectItem value="En Progreso">En Progreso</SelectItem>
-                            <SelectItem value="Hecho">Hecho</SelectItem>
-                            <SelectItem value="Bloqueado">Bloqueado</SelectItem>
+                             {ticketStatuses.map(status => (
+                              <SelectItem key={status} value={status}>{status}</SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <FormMessage />

@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { tickets } from '@/lib/data';
-import type { Ticket } from '@/lib/types';
+import type { Ticket, TicketStatus } from '@/lib/types';
 import { DateRange } from 'react-day-picker';
 import { DatePickerWithRange } from '@/components/date-picker-with-range';
 
@@ -41,16 +41,16 @@ export default function Dashboard() {
   const [statusFilters, setStatusFilters] = useState<string[]>([]);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
-  const getStatusVariant = (status: string) => {
+  const getStatusVariant = (status: TicketStatus) => {
     switch (status) {
-      case 'Done':
-      case 'Hecho':
+      case 'Resuelto':
+      case 'Cerrado':
         return 'default';
-      case 'In Progress':
-      case 'En Progreso':
+      case 'En progreso':
+      case 'En análisis':
+      case 'En pruebas':
         return 'secondary';
-      case 'Blocked':
-      case 'Bloqueado':
+      case 'Descartado':
         return 'destructive';
       default:
         return 'outline';

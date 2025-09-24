@@ -26,7 +26,7 @@ import { Badge } from '@/components/ui/badge';
 import { tickets } from '@/lib/data';
 import React, { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { User } from '@/lib/types';
+import { User, TicketStatus } from '@/lib/types';
 
 type Permissions = {
   'crear-ticket': boolean;
@@ -107,16 +107,16 @@ export default function ProfilePage() {
   };
 
 
-  const getStatusVariant = (status: string) => {
+  const getStatusVariant = (status: TicketStatus) => {
     switch (status) {
-      case 'Done':
-      case 'Hecho':
+      case 'Resuelto':
+      case 'Cerrado':
         return 'default';
-      case 'In Progress':
-      case 'En Progreso':
+      case 'En progreso':
+      case 'En análisis':
+      case 'En pruebas':
         return 'secondary';
-      case 'Blocked':
-      case 'Bloqueado':
+      case 'Descartado':
         return 'destructive';
       default:
         return 'outline';

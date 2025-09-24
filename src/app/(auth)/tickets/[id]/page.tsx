@@ -1,7 +1,7 @@
 'use client';
 
 import { tickets, users } from '@/lib/data';
-import type { Ticket, User } from '@/lib/types';
+import type { Ticket, User, TicketStatus } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -55,16 +55,16 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
 
   const canAccessAzure = currentUser?.permissions.includes('crear-azure');
 
-  const getStatusVariant = (status: string) => {
+  const getStatusVariant = (status: TicketStatus) => {
     switch (status) {
-      case 'Done':
-      case 'Hecho':
+      case 'Resuelto':
+      case 'Cerrado':
         return 'default';
-      case 'In Progress':
-      case 'En Progreso':
+      case 'En progreso':
+      case 'En análisis':
+      case 'En pruebas':
         return 'secondary';
-      case 'Blocked':
-      case 'Bloqueado':
+      case 'Descartado':
         return 'destructive';
       default:
         return 'outline';
