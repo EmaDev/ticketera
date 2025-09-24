@@ -274,7 +274,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                       <span className="text-muted-foreground">Elemento de Trabajo</span>
                        <a href="#" className="flex items-center gap-1 text-primary hover:underline">
                         <span>{ticket.azureWorkItemType}</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ChevronsRight className="w-4 h-4" />
                       </a>
                   </div>
                   {ticket.azureTags && ticket.azureTags.length > 0 && (
@@ -311,5 +311,3 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
     </div>
   );
 }
-
-    
