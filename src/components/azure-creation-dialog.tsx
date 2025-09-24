@@ -55,6 +55,8 @@ const workItemTypes = ['Task', 'PBI', 'Defect', 'Epic', 'Spike'];
 const severities = ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'];
 const priorities: TicketPriority[] = ['Baja', 'Media', 'Alta', 'Urgente'];
 const countries = ['Argentina', 'Argentina-Brasil', 'Argentina-Uruguay', 'Brasil', 'Paraguay', 'Uruguay'];
+const activities = ['Analysis', 'Deployment', 'Design', 'Development', 'Documentation', 'Requirements', 'Testing', 'Testing PRD', 'Testing QA'];
+
 
 const azureFormSchema = z.object({
   title: z.string().min(1, 'Se requiere un título.'),
@@ -75,6 +77,7 @@ const azureFormSchema = z.object({
   effort: z.string().optional(),
   priority: z.string().optional(),
   country: z.string().optional(),
+  activity: z.string().optional(),
 });
 
 type AzureCreationDialogProps = {
@@ -296,6 +299,33 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
                   </FormItem>
                 )}
               />
+
+              {workItemType === 'Task' && (
+                 <FormField
+                      control={form.control}
+                      name="activity"
+                      render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Actividad</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                              <SelectTrigger>
+                              <SelectValue placeholder="Seleccione la actividad" />
+                              </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                              {activities.map((activity) => (
+                              <SelectItem key={activity} value={activity}>
+                                  {activity}
+                              </SelectItem>
+                              ))}
+                          </SelectContent>
+                          </Select>
+                          <FormMessage />
+                      </FormItem>
+                      )}
+                  />
+              )}
 
               {workItemType === 'PBI' && (
                 <>
