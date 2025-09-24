@@ -67,8 +67,19 @@ type TicketFormProps = {
 };
 
 const productos = [
-  'web Segurarse - PO: Emliano Caserta',
-  'BOTMAKER - PO: Tomas Pichieri',
+  { producto: "WEB Segurarse", po: "Emiliano Caserta" },
+  { producto: "App Mi Segurarse", po: "Camila Maggioncalda" },
+  { producto: "Multicotizador", po: "Emiliano Caserta" },
+  { producto: "CRM Argentina/Uruguay", po: "Camila Maggioncalda" },
+  { producto: "BOTMAKER", po: "Tomas Pichierri" },
+  { producto: "SeguNEXT", po: "Tomas Pichierri" },
+  { producto: "SeguWAY (API-GW)", po: "Emanuel Juarez" },
+  { producto: "Salesforce-Segurase", po: "Camila Maggioncalda" },
+  { producto: "NOW", po: "Emanuel Juarez" },
+  { producto: "Novedades", po: "Emanuel Juarez" },
+  { producto: "CENCO", po: "Emiliano Caserta" },
+  { producto: "YPF-RUTA", po: "Camila Maggioncalda" },
+  { producto: "WEB-GAREX-ASSIST", po: "Tomas Pichierri" }
 ];
 
 export function TicketForm({ ticket }: TicketFormProps) {
@@ -164,9 +175,10 @@ export function TicketForm({ ticket }: TicketFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {productos.map(producto => (
-                            <SelectItem key={producto} value={producto}>{producto}</SelectItem>
-                          ))}
+                          {productos.map(({ producto, po }) => {
+                            const value = `${producto} - PO: ${po}`;
+                            return (<SelectItem key={value} value={value}>{value}</SelectItem>);
+                          })}
                         </SelectContent>
                       </Select>
                       <FormMessage />
