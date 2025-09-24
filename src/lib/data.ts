@@ -1,39 +1,23 @@
 import type { User, Ticket } from './types';
 
 export const users: User[] = [
-  { 
-    id: 'user-1', 
-    name: 'Alice Johnson', 
-    avatarUrl: 'https://placehold.co/40x40.png', 
-    email: 'alice.johnson@segurarse.com', 
-    role: 'Developer',
-    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado']
-  },
-  { 
-    id: 'user-2', 
-    name: 'Bob Williams', 
-    avatarUrl: 'https://placehold.co/40x40.png', 
-    email: 'bob.williams@segurarse.com', 
-    role: 'Developer',
-    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado']
-  },
-  { 
-    id: 'user-3', 
-    name: 'Charlie Brown', 
-    avatarUrl: 'https://placehold.co/40x40.png', 
-    email: 'charlie.brown@segurarse.com', 
-    role: 'QA',
-    permissions: ['crear-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure']
-  },
-  { 
-    id: 'user-4', 
-    name: 'Diana Prince', 
-    avatarUrl: 'https://placehold.co/40x40.png', 
-    email: 'diana.prince@segurarse.com', 
-    role: 'Project Manager',
-    permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure']
-  },
+  { id: "u1", name: "María González", email: "maria.gonzalez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u2", name: "Juan Pérez", email: "juan.perez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u3", name: "Lucía Fernández", email: "lucia.fernandez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'QA', permissions: ['crear-ticket', 'cambiar-estado'] },
+  { id: "u4", name: "Carlos Ramírez", email: "carlos.ramirez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Project Manager', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure'] },
+  { id: "u5", name: "Ana Torres", email: "ana.torres@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u6", name: "Diego Herrera", email: "diego.herrera@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u7", name: "Sofía López", email: "sofia.lopez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'QA', permissions: ['crear-ticket', 'cambiar-estado'] },
+  { id: "u8", name: "Martín Castro", email: "martin.castro@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Project Manager', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure'] },
+  { id: "u9", name: "Camila Domínguez", email: "camila.dominguez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u10", name: "Andrés Rojas", email: "andres.rojas@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u11", name: "Valentina Morales", email: "valentina.morales@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'QA', permissions: ['crear-ticket', 'cambiar-estado'] },
+  { id: "u12", name: "José Martínez", email: "jose.martinez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u13", name: "Florencia Díaz", email: "florencia.diaz@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] },
+  { id: "u14", name: "Sebastián Vega", email: "sebastian.vega@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Project Manager', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado', 'importar-azure', 'crear-azure'] },
+  { id: "u15", name: "Paula Méndez", email: "paula.mendez@segurarse.com", avatarUrl: 'https://placehold.co/40x40.png', role: 'Developer', permissions: ['crear-ticket', 'editar-ticket', 'cambiar-estado'] }
 ];
+
 
 export const tickets: Ticket[] = [
   {
@@ -86,8 +70,8 @@ export const tickets: Ticket[] = [
     description: 'Planificar y ejecutar la migración de nuestra base de datos principal de la aplicación. Esta es una tarea crítica que requiere una planificación cuidadosa para minimizar el tiempo de inactividad. Primero se debe crear un plan de migración detallado.',
     status: 'Cargado en backlog',
     priority: 'Alta',
-    creator: users[1],
-    assignee: users[2],
+    creator: users[4],
+    assignee: users[5],
     createdAt: '2023-10-24T18:00:00Z',
     updatedAt: '2023-10-24T18:00:00Z',
     azureProject: 'Proyecto Titán',
@@ -102,8 +86,8 @@ export const tickets: Ticket[] = [
     description: 'Los nuevos endpoints de la API v2 deben estar completamente documentados. Por favor, utilice la especificación Swagger/OpenAPI. Cubra todos los endpoints, formatos de solicitud/respuesta y métodos de autenticación.',
     status: 'Resuelto',
     priority: 'Media',
-    creator: users[3],
-    assignee: users[0],
+    creator: users[6],
+    assignee: users[7],
     createdAt: '2023-10-22T11:00:00Z',
     updatedAt: '2023-10-25T16:00:00Z',
     azureProject: 'Proyecto Fénix',
@@ -117,14 +101,14 @@ export const tickets: Ticket[] = [
     description: 'Investigar y comparar tres posibles proveedores de pasarelas de pago (Stripe, PayPal, Adyen) para nuestra plataforma de comercio electrónico. Preparar un informe resumido con pros, contras y precios de cada uno.',
     status: 'Descartado',
     priority: 'Baja',
-    creator: users[0],
-    assignee: users[3],
+    creator: users[8],
+    assignee: users[9],
     createdAt: '2023-10-21T09:00:00Z',
     updatedAt: '2023-10-22T13:00:00Z',
     azureProject: 'Proyecto Quimera',
     azureWorkItemType: 'Spike',
     comments: [
-      { id: 'comment-4', author: users[3], content: "Bloqueado a la espera de acceso a los entornos de sandbox de los proveedores.", createdAt: '2023-10-22T13:00:00Z' },
+      { id: 'comment-4', author: users[9], content: "Bloqueado a la espera de acceso a los entornos de sandbox de los proveedores.", createdAt: '2023-10-22T13:00:00Z' },
     ],
     attachments: [],
   },
