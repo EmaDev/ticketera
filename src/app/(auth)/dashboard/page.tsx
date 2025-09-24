@@ -39,6 +39,7 @@ import { DatePickerWithRange } from '@/components/date-picker-with-range';
 export default function Dashboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilters, setStatusFilters] = useState<string[]>([]);
+  const [priorityFilters, setPriorityFilters] = useState<string[]>([]);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const getStatusVariant = (status: TicketStatus) => {
@@ -74,6 +75,7 @@ export default function Dashboard() {
 
 
   const allStatuses = useMemo(() => Array.from(new Set(tickets.map(t => t.status))), []);
+  const allPriorities = useMemo(() => Array.from(new Set(tickets.map(t => t.priority))), []);
 
   const handleStatusChange = (status: string) => {
     setStatusFilters(prev => 
@@ -82,14 +84,20 @@ export default function Dashboard() {
         : [...prev, status]
     );
   };
+  
+  const handlePriorityChange = (priority: string) => {
+    setPriorityFilters(prev => 
+      prev.includes(priority) 
+        ? prev.filter(p => p !== priority) 
+        : [...prev, priority]
+    );
+  };
 
   const clearFilters = () => {
     setSearchTerm('');
     setStatusFilters([]);
+    setPriorityFilters([]);
     setDateRange(undefined);
-    // We need a way to clear the date picker from the outside.
-    // For now, this just clears the state. A more robust solution might involve passing a reset function.
-    // A simple way is to rely on dateRange being undefined. Let's modify DatePickerWithRange to accept a value.
   }
   
   const filteredTickets = useMemo(() => {
@@ -104,6 +112,7 @@ export default function Dashboard() {
         ticket.assignee.name.toLowerCase().includes(searchLower);
       
       const matchesStatus = statusFilters.length === 0 || statusFilters.includes(ticket.status);
+      const matchesPriority = priorityFilters.length === 0 || priorityFilters.includes(ticket.priority);
 
       const matchesDate = 
         !dateRange ||
@@ -113,11 +122,11 @@ export default function Dashboard() {
         (dateRange.from && dateRange.to && ticketDate >= dateRange.from && ticketDate <= dateRange.to);
         
 
-      return matchesSearch && matchesStatus && matchesDate;
+      return matchesSearch && matchesStatus && matchesPriority && matchesDate;
     });
-  }, [searchTerm, statusFilters, dateRange]);
+  }, [searchTerm, statusFilters, priorityFilters, dateRange]);
   
-  const areFiltersActive = searchTerm || statusFilters.length > 0 || dateRange?.from || dateRange?.to;
+  const areFiltersActive = searchTerm || statusFilters.length > 0 || priorityFilters.length > 0 || dateRange?.from || dateRange?.to;
 
 
   return (
@@ -176,6 +185,31 @@ export default function Dashboard() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-9 gap-1">
+                  <ListFilter className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Filtrar por Prioridad
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Filtrar por prioridad</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {allPriorities.map(priority => (
+                  <DropdownMenuCheckboxItem
+                    key={priority}
+                    checked={priorityFilters.includes(priority)}
+                    onCheckedChange={() => handlePriorityChange(priority)}
+                  >
+                    {priority}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {areFiltersActive && (
                  <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 px-2 text-destructive hover:text-destructive">
                     <X className="h-4 w-4" />
