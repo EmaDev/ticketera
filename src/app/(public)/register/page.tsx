@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Workflow } from "lucide-react"
+import { SegurarseLogo } from "@/components/segurarse-logo"
 
 export default function RegisterPage() {
   return (
@@ -17,7 +17,7 @@ export default function RegisterPage() {
         <Card className="mx-auto max-w-sm">
         <CardHeader>
             <div className="flex justify-center mb-4">
-                <Workflow className="h-12 w-12 text-primary" />
+                <SegurarseLogo className="h-12 w-auto text-primary" />
             </div>
             <CardTitle className="text-2xl text-center">Crear una Cuenta</CardTitle>
             <CardDescription className="text-center">

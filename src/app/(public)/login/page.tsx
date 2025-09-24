@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Workflow } from 'lucide-react';
+import { SegurarseLogo } from '@/components/segurarse-logo';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -132,7 +132,7 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="hidden bg-login-splash lg:flex lg:flex-col lg:items-center lg:justify-center p-12 text-center text-white">
-        <Workflow className="h-16 w-16 text-white mb-4" />
+        <SegurarseLogo className="h-16 w-auto text-white mb-4" />
         <h2 className="text-3xl font-bold">Ticketera 2.0</h2>
         <p className="opacity-80 mt-2">
             La solución definitiva para la gestión de tickets integrada con Azure DevOps.

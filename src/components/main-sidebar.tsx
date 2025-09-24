@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Ticket, PlusSquare, Workflow, User } from 'lucide-react';
-
+import { Home, Ticket, PlusSquare, User } from 'lucide-react';
+import { SegurarseLogo } from '@/components/segurarse-logo';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -21,8 +21,7 @@ export function MainSidebar() {
       <div className="flex h-full max-h-screen flex-col gap-2">
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
           <Link href="/" className="flex items-center gap-2 font-semibold">
-            <Workflow className="h-6 w-6 text-primary" />
-            <span className="">Ticketera 2.0</span>
+            <SegurarseLogo className="h-8 text-primary" />
           </Link>
         </div>
         <div className="flex-1">
