@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -26,10 +27,10 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-14 items-center gap-4 border-b bg-primary text-primary-foreground px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+    <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="shrink-0 md:hidden text-primary-foreground">
+          <Button variant="outline" size="icon" className="shrink-0 md:hidden">
             <Menu className="h-5 w-5" />
             <span className="sr-only">Alternar menú de navegación</span>
           </Button>
@@ -40,12 +41,12 @@ export function Header() {
       </Sheet>
 
       <div className="w-full flex-1">
-        <h1 className="font-semibold text-lg hidden md:block">Ticketera 2.0</h1>
+        
       </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary/90">
+          <Button variant="secondary" size="icon" className="rounded-full">
             <CircleUser className="h-5 w-5" />
             <span className="sr-only">Alternar menú de usuario</span>
           </Button>
