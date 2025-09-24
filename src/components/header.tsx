@@ -40,7 +40,7 @@ export function Header() {
       </Sheet>
 
       <div className="w-full flex-1">
-        <h1 className="font-semibold text-lg hidden md:block">Flujo de Tickets de Azure</h1>
+        <h1 className="font-semibold text-lg hidden md:block">Ticketera 2.0</h1>
       </div>
 
       <DropdownMenu>

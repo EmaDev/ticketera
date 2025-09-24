@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Flujo de Tickets de Azure',
+  title: 'Ticketera 2.0',
   description: 'Un sistema de tickets integrado con Azure DevOps.',
 };
 
