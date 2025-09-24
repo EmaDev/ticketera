@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { PlusCircle, MoreHorizontal, ListFilter, Search, X, Flag, ChevronsUp, ChevronUp, Equal, ChevronDown } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ListFilter, Search, X } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -57,18 +57,18 @@ export default function Dashboard() {
     }
   };
   
-  const getPriorityProps = (priority: TicketPriority): { variant: "destructive" | "secondary" | "outline", icon: React.ElementType } => {
+  const getPriorityVariant = (priority: TicketPriority): "destructive" | "secondary" | "outline" | "default" => {
     switch (priority) {
       case 'Urgente':
-        return { variant: 'destructive', icon: ChevronsUp };
+        return 'destructive';
       case 'Alta':
-        return { variant: 'destructive', icon: ChevronUp };
+        return 'destructive';
       case 'Media':
-        return { variant: 'secondary', icon: Equal };
+        return 'secondary';
       case 'Baja':
-        return { variant: 'outline', icon: ChevronDown };
+        return 'outline';
       default:
-        return { variant: 'outline', icon: Flag };
+        return 'default';
     }
   };
 
@@ -201,8 +201,6 @@ export default function Dashboard() {
             </TableHeader>
             <TableBody>
               {filteredTickets.map((ticket) => {
-                const priorityProps = getPriorityProps(ticket.priority);
-                const PriorityIcon = priorityProps.icon;
                 return (
                   <TableRow key={ticket.id}>
                     <TableCell className="font-medium">
@@ -216,8 +214,7 @@ export default function Dashboard() {
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <Badge variant={priorityProps.variant} className="gap-1">
-                        <PriorityIcon className="h-3 w-3" />
+                      <Badge variant={getPriorityVariant(ticket.priority)}>
                         {ticket.priority}
                       </Badge>
                     </TableCell>

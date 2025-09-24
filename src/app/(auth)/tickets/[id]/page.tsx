@@ -28,10 +28,6 @@ import {
   File as FileIcon,
   X,
   ExternalLink,
-  ChevronsUp,
-  ChevronUp,
-  Equal,
-  ChevronDown
 } from 'lucide-react';
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
@@ -75,23 +71,21 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
     }
   };
 
-  const getPriorityProps = (priority: TicketPriority): { variant: "destructive" | "secondary" | "outline", icon: React.ElementType } => {
+  const getPriorityVariant = (priority: TicketPriority): "destructive" | "secondary" | "outline" | "default" => {
     switch (priority) {
       case 'Urgente':
-        return { variant: 'destructive', icon: ChevronsUp };
+        return 'destructive';
       case 'Alta':
-        return { variant: 'destructive', icon: ChevronUp };
+        return 'destructive';
       case 'Media':
-        return { variant: 'secondary', icon: Equal };
+        return 'secondary';
       case 'Baja':
-        return { variant: 'outline', icon: ChevronDown };
+        return 'outline';
       default:
-        return { variant: 'outline', icon: Flag };
+        return 'default';
     }
   };
   
-  const priorityProps = getPriorityProps(ticket.priority);
-  const PriorityIcon = priorityProps.icon;
 
   const handleFileAttach = () => {
     fileInputRef.current?.click();
@@ -238,8 +232,7 @@ export default function TicketDetailsPage({ params }: { params: { id:string } })
                 </div>
                  <div className="flex items-center justify-between">
                     <span className="text-muted-foreground flex items-center gap-2"><Flag className="w-4 h-4"/> Prioridad</span>
-                     <Badge variant={priorityProps.variant} className="gap-1">
-                        <PriorityIcon className="h-3 w-3" />
+                     <Badge variant={getPriorityVariant(ticket.priority)}>
                         {ticket.priority}
                       </Badge>
                 </div>
