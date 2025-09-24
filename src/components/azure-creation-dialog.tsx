@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import type { Ticket, User } from '@/lib/types';
+import type { Ticket, User, TicketPriority } from '@/lib/types';
 import { Textarea } from './ui/textarea';
 import {
   Select,
@@ -53,6 +53,8 @@ import { ScrollArea } from './ui/scroll-area';
 const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera'];
 const workItemTypes = ['Task', 'PBI', 'Defect', 'Epic', 'Spike'];
 const severities = ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'];
+const priorities: TicketPriority[] = ['Baja', 'Media', 'Alta', 'Urgente'];
+const countries = ['Argentina', 'Uruguay', 'Global'];
 
 const azureFormSchema = z.object({
   title: z.string().min(1, 'Se requiere un título.'),
@@ -71,6 +73,8 @@ const azureFormSchema = z.object({
   severity: z.string().optional(),
   areaPath: z.string().optional(),
   effort: z.string().optional(),
+  priority: z.string().optional(),
+  country: z.string().optional(),
 });
 
 type AzureCreationDialogProps = {
@@ -311,19 +315,69 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="storyPoints"
-                    render={({ field }) => (
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="storyPoints"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Story Points</FormLabel>
+                          <FormControl>
+                            <Input type="number" placeholder="Ej: 8" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="priority"
+                      render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Story Points</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="Ej: 8" {...field} />
-                        </FormControl>
-                        <FormMessage />
+                          <FormLabel>Prioridad</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                              <SelectTrigger>
+                              <SelectValue placeholder="Seleccione la prioridad" />
+                              </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                              {priorities.map((priority) => (
+                              <SelectItem key={priority} value={priority}>
+                                  {priority}
+                              </SelectItem>
+                              ))}
+                          </SelectContent>
+                          </Select>
+                          <FormMessage />
                       </FormItem>
-                    )}
+                      )}
                   />
+                  </div>
+                  <FormField
+                      control={form.control}
+                      name="country"
+                      render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>País</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                              <SelectTrigger>
+                              <SelectValue placeholder="Seleccione el país" />
+                              </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                              {countries.map((country) => (
+                              <SelectItem key={country} value={country}>
+                                  {country}
+                              </SelectItem>
+                              ))}
+                          </SelectContent>
+                          </Select>
+                          <FormMessage />
+                      </FormItem>
+                      )}
+                    />
                 </>
               )}
 
@@ -346,43 +400,91 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
                     )}
                     />
                     <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="severity"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Severidad</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                                <SelectTrigger>
-                                <SelectValue placeholder="Seleccione la severidad" />
-                                </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                {severities.map((severity) => (
-                                <SelectItem key={severity} value={severity}>
-                                    {severity}
-                                </SelectItem>
-                                ))}
-                            </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="areaPath"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>System.AreaPath</FormLabel>
-                            <FormControl>
-                            <Input placeholder="Ej: MyProject\MyTeam" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
+                      <FormField
+                          control={form.control}
+                          name="severity"
+                          render={({ field }) => (
+                          <FormItem>
+                              <FormLabel>Severidad</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                  <SelectTrigger>
+                                  <SelectValue placeholder="Seleccione la severidad" />
+                                  </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                  {severities.map((severity) => (
+                                  <SelectItem key={severity} value={severity}>
+                                      {severity}
+                                  </SelectItem>
+                                  ))}
+                              </SelectContent>
+                              </Select>
+                              <FormMessage />
+                          </FormItem>
+                          )}
+                      />
+                      <FormField
+                          control={form.control}
+                          name="priority"
+                          render={({ field }) => (
+                          <FormItem>
+                              <FormLabel>Prioridad</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                  <SelectTrigger>
+                                  <SelectValue placeholder="Seleccione la prioridad" />
+                                  </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                  {priorities.map((priority) => (
+                                  <SelectItem key={priority} value={priority}>
+                                      {priority}
+                                  </SelectItem>
+                                  ))}
+                              </SelectContent>
+                              </Select>
+                              <FormMessage />
+                          </FormItem>
+                          )}
+                      />
+                      <FormField
+                          control={form.control}
+                          name="areaPath"
+                          render={({ field }) => (
+                          <FormItem>
+                              <FormLabel>System.AreaPath</FormLabel>
+                              <FormControl>
+                              <Input placeholder="Ej: MyProject\MyTeam" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                          </FormItem>
+                          )}
+                      />
+                      <FormField
+                          control={form.control}
+                          name="country"
+                          render={({ field }) => (
+                          <FormItem>
+                              <FormLabel>País</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                  <SelectTrigger>
+                                  <SelectValue placeholder="Seleccione el país" />
+                                  </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                  {countries.map((country) => (
+                                  <SelectItem key={country} value={country}>
+                                      {country}
+                                  </SelectItem>
+                                  ))}
+                              </SelectContent>
+                              </Select>
+                              <FormMessage />
+                          </FormItem>
+                          )}
+                        />
                     </div>
                 </>
             )}
