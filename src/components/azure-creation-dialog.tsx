@@ -54,7 +54,7 @@ const azureProjects = ['Proyecto Fénix', 'Proyecto Titán', 'Proyecto Quimera']
 const workItemTypes = ['Task', 'PBI', 'Defect', 'Epic', 'Spike'];
 const severities = ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'];
 const priorities: TicketPriority[] = ['Baja', 'Media', 'Alta', 'Urgente'];
-const countries = ['Argentina', 'Argentina-Brasil', 'Argentina-Uruguay', 'Brasil', 'Paraguay', 'Uruguay'];
+const countries = ["Argentina", "Argentina-Brasil", "Argentina-Uruguay", "Brasil", "Uruguay", "Paraguay"];
 const activities = ['Analysis', 'Deployment', 'Design', 'Development', 'Documentation', 'Requirements', 'Testing', 'Testing PRD', 'Testing QA'];
 
 
@@ -154,10 +154,6 @@ export function AzureCreationDialog({ ticket }: AzureCreationDialogProps) {
       <DialogContent className="sm:max-w-3xl max-h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Crear Elemento de Trabajo en Azure</DialogTitle>
-          <DialogDescription>
-            Configure las opciones para crear y vincular un elemento de
-            trabajo en Azure DevOps para el ticket {ticket.id}.
-          </DialogDescription>
         </DialogHeader>
         <div className="flex-grow overflow-auto pr-6 -mr-6">
           <Form {...form}>
