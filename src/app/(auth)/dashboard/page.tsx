@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { PlusCircle, MoreHorizontal, ListFilter, Search, X } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, ListFilter, Search, X, ExternalLink } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +34,8 @@ import { tickets } from '@/lib/data';
 import type { Ticket, TicketStatus, TicketPriority } from '@/lib/types';
 import { DateRange } from 'react-day-picker';
 import { DatePickerWithRange } from '@/components/date-picker-with-range';
+import { useAuthStore } from '@/lib/store/auth';
+import Image from 'next/image';
 
 
 export default function Dashboard() {
@@ -41,6 +43,9 @@ export default function Dashboard() {
   const [statusFilters, setStatusFilters] = useState<string[]>([]);
   const [priorityFilters, setPriorityFilters] = useState<string[]>([]);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const { user: currentUser } = useAuthStore();
+
+  const canAccessAzure = currentUser?.permissions.includes('crear-azure');
 
   const getStatusVariant = (status: TicketStatus) => {
     switch (status) {
@@ -228,6 +233,7 @@ export default function Dashboard() {
                 <TableHead>Asunto</TableHead>
                 <TableHead className="hidden md:table-cell">Creador</TableHead>
                 <TableHead className="hidden md:table-cell">Asignado</TableHead>
+                {canAccessAzure && <TableHead className="hidden lg:table-cell">Azure WI</TableHead>}
                 <TableHead>
                   <span className="sr-only">Acciones</span>
                 </TableHead>
@@ -259,6 +265,18 @@ export default function Dashboard() {
                     <TableCell className="hidden md:table-cell">
                       {ticket.assignee.name}
                     </TableCell>
+                    {canAccessAzure && (
+                      <TableCell className="hidden lg:table-cell">
+                        {ticket.hasAzureWI ? (
+                          <a href="#" className="flex items-center gap-1 text-primary hover:underline">
+                            <Image src="https://placehold.co/16x16.png" alt="Azure DevOps logo" width={16} height={16} data-ai-hint="azure logo"/>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : (
+                          <span>-</span>
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
